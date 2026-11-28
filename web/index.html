@@ -6,29 +6,26 @@
   <title>Pulso · SI for Teams</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --fondo: #05080a;
-      --verde: #22c55e;
-      --verde-hover: #4ade80;
-      --texto: #e6f4ea;
-      --secundario: #7c8b84;
-      --borde: rgba(34, 197, 94, 0.2);
-      --vidrio: rgba(255, 255, 255, 0.03);
+      --papel: #F4F1EA;
+      --tinta: #1A1A1A;
+      --secundario: #6B6B6B;
+      --bambu: #1F3D2B;
+      --mostaza: #D9822B;
+      --terracota: #C0492B;
+      --tarjeta: #FFFDF8;
     }
 
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
     body {
       min-height: 100vh;
-      color: var(--texto);
-      font-family: "Space Grotesk", sans-serif;
-      background-color: var(--fondo);
-      background-image:
-        linear-gradient(rgba(34, 197, 94, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(34, 197, 94, 0.04) 1px, transparent 1px);
-      background-size: 40px 40px;
+      color: var(--tinta);
+      font-family: Inter, sans-serif;
+      background: var(--papel);
+      line-height: 1.5;
     }
     .hidden { display: none !important; }
     .flex { display: flex; }
@@ -42,39 +39,45 @@
     aside {
       padding: 28px 20px 8px;
     }
-    .marca { position: relative; }
-    .marca::before {
+    .marca { max-width: 16ch; }
+    h1, h2, h3, .num, #scan-progreso, #nombre-proyecto, #prediccion-fecha {
+      font-family: "Instrument Serif", serif;
+      font-weight: 400;
+    }
+    h1 {
+      margin: 18px 0 0;
+      font-size: clamp(46px, 7vw, 76px);
+      line-height: 0.92;
+      letter-spacing: -0.03em;
+      isolation: isolate;
+    }
+    .marca-pulso {
+      font-style: italic;
+      position: relative;
+      display: inline-block;
+    }
+    .marca-pulso::after {
       content: "";
       position: absolute;
-      width: 240px;
-      height: 160px;
-      left: -30px;
-      top: -50px;
-      background: radial-gradient(circle, rgba(34, 197, 94, 0.45), transparent 68%);
-      filter: blur(12px);
-      pointer-events: none;
-      z-index: 0;
+      left: -0.04em;
+      right: -0.04em;
+      bottom: 0.08em;
+      height: 0.28em;
+      background: var(--mostaza);
+      z-index: -1;
     }
-    .marca > * { position: relative; z-index: 1; }
-    h1 {
-      margin: 8px 0 0;
-      font-size: 40px;
-      line-height: 1;
-      font-weight: 700;
-      letter-spacing: -0.04em;
+    .voz {
+      max-width: 36ch;
+      margin: 18px 0 0;
+      color: var(--secundario);
+      font-size: 16px;
     }
-    h2 {
-      margin: 0;
-      font-size: 28px;
-      font-weight: 600;
-      letter-spacing: -0.03em;
-    }
+    h2 { margin: 0; font-size: clamp(32px, 4vw, 48px); line-height: 1; letter-spacing: -0.02em; }
+    h3 { margin: 0; font-size: 28px; }
     .etiqueta {
       margin: 0;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
+      font-size: 13px;
+      font-weight: 500;
       color: var(--secundario);
     }
     .estado {
@@ -87,29 +90,27 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #facc15;
-      box-shadow: 0 0 10px #facc15;
+      background: var(--mostaza);
     }
-    .si-on .punto { background: var(--verde); box-shadow: 0 0 10px var(--verde); }
-    #estado-si { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--secundario); }
+    .si-on .punto { background: var(--bambu); }
+    #estado-si { font-size: 14px; color: var(--secundario); }
 
     label.etiqueta { display: block; margin-top: 28px; }
     input, textarea, select {
       width: 100%;
-      margin-top: 10px;
-      padding: 14px 16px;
-      color: var(--texto);
+      margin-top: 8px;
+      padding: 12px 14px;
+      color: var(--tinta);
       font: inherit;
-      background: var(--vidrio);
-      border: 1px solid var(--borde);
-      border-radius: 16px;
+      background: var(--tarjeta);
+      border: 1px solid var(--tinta);
+      border-radius: 6px;
       outline: none;
     }
-    select { color-scheme: dark; cursor: pointer; }
-    input[type="date"] { color-scheme: dark; font-family: "JetBrains Mono", monospace; max-width: 220px; }
+    select { color-scheme: light; cursor: pointer; background: var(--tarjeta); }
+    input[type="date"] { color-scheme: light; max-width: none; }
     textarea { min-height: 180px; resize: vertical; line-height: 1.55; }
-    #chat { font-family: "JetBrains Mono", monospace; font-size: 12px; }
-    input:focus, textarea:focus, select:focus { border-color: var(--verde); }
+    input:focus, textarea:focus, select:focus { border-color: var(--bambu); }
     input::placeholder, textarea::placeholder { color: var(--secundario); }
 
     main {
@@ -118,27 +119,27 @@
     }
     .avisos { min-height: 0; }
     #caja-error, #caja-ok {
-      margin-bottom: 20px;
+      margin-bottom: 28px;
       padding: 14px 16px;
-      border-radius: 16px;
-      backdrop-filter: blur(12px);
+      border-radius: 6px;
+      background: var(--tarjeta);
     }
-    #caja-error { color: #fecaca; background: rgba(127, 29, 29, 0.35); border: 1px solid rgba(248, 113, 113, 0.45); }
-    #caja-ok { color: var(--verde-hover); background: var(--vidrio); border: 1px solid var(--borde); }
+    #caja-error { color: var(--terracota); border: 1px solid var(--terracota); }
+    #caja-ok { color: var(--bambu); border: 1px solid var(--tinta); box-shadow: 3px 3px 0 var(--bambu); }
 
     .tab-barra {
       position: relative;
       display: flex;
-      gap: 4px;
-      width: max-content;
+      gap: 28px;
+      width: 100%;
       max-width: 100%;
-      margin: 8px 0 36px;
-      padding: 4px;
+      margin: 8px 0 48px;
+      padding: 0;
       overflow-x: auto;
-      border: 1px solid var(--borde);
-      border-radius: 999px;
-      background: var(--vidrio);
-      backdrop-filter: blur(12px);
+      border: 0;
+      border-bottom: 1px solid var(--tinta);
+      border-radius: 0;
+      background: transparent;
     }
     .tab-barra button {
       position: relative;
@@ -148,21 +149,22 @@
       background: transparent;
       color: var(--secundario);
       font: inherit;
-      font-weight: 600;
-      padding: 10px 16px;
-      border-radius: 999px;
+      font-weight: 500;
+      padding: 8px 0 14px;
+      border-radius: 0;
       cursor: pointer;
       white-space: nowrap;
     }
-    .tab-barra button.activa { color: #05080a; }
+    .tab-barra button.activa { color: var(--tinta); }
     #tab-indicador {
       position: absolute;
-      top: 4px;
+      top: auto;
+      bottom: 0;
       left: 0;
-      height: calc(100% - 8px);
+      height: 3px;
       width: 0;
-      border-radius: 999px;
-      background: var(--verde);
+      border-radius: 0;
+      background: var(--mostaza);
       transition: transform 0.28s ease, width 0.28s ease;
     }
 
@@ -172,38 +174,32 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 8px;
       margin-top: 20px;
-      padding: 12px 22px;
-      border: 0;
-      border-radius: 999px;
-      background: var(--verde);
-      color: #05080a;
+      padding: 12px 18px;
+      border: 1px solid var(--tinta);
+      border-radius: 6px;
+      background: var(--bambu);
+      color: var(--papel);
       font: inherit;
-      font-weight: 700;
+      font-weight: 500;
       text-decoration: none;
       cursor: pointer;
-      box-shadow: 0 0 18px rgba(34, 197, 94, 0.35);
-      transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+      box-shadow: 3px 3px 0 var(--tinta);
     }
-    .btn:hover {
-      background: var(--verde-hover);
-      box-shadow: 0 0 34px rgba(34, 197, 94, 0.7);
+    .btn:hover { background: var(--bambu); }
+    .btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: none;
     }
 
     .glass {
-      background: var(--vidrio);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--borde);
-      border-radius: 16px;
-      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+      background: var(--tarjeta);
+      border: 1px solid var(--tinta);
+      border-radius: 6px;
     }
-    @media (hover: hover) {
-      .glass:hover {
-        border-color: rgba(34, 197, 94, 0.75);
-        transform: translateY(-2px);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-      }
+    .mini, .tarjeta, #standup, .tabla-wrap, .scan-panel {
+      box-shadow: 3px 3px 0 var(--tinta);
     }
 
     .fila-estado {
@@ -212,36 +208,29 @@
       margin-top: 28px;
     }
     .fila-estado .glass { padding: 22px; }
-    #semaforo, #prediccion-fecha {
-      margin: 14px 0 0;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 22px;
-      font-weight: 500;
+    #prediccion-fecha { margin: 14px 0 0; font-size: 32px; line-height: 1; }
+    .luz-fila { margin-top: 14px; }
+    #semaforo-luz { display: none; }
+    #semaforo {
+      display: inline-block;
+      margin: 0;
+      padding: 6px 10px;
+      border: 1px solid var(--tinta);
+      border-radius: 6px;
+      font-family: Inter, sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.2;
     }
-    .luz-fila { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
-    .luz-fila #semaforo { margin: 0; }
-    #semaforo-luz {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: var(--secundario);
-      animation: pulso 1.8s ease-in-out infinite;
-    }
-    #semaforo-luz[data-color="verde"] { background: #22c55e; box-shadow: 0 0 16px #22c55e; }
-    #semaforo-luz[data-color="amarillo"] { background: #facc15; box-shadow: 0 0 16px #facc15; }
-    #semaforo-luz[data-color="rojo"] { background: #ef4444; box-shadow: 0 0 16px #ef4444; }
-    @keyframes pulso {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.35); opacity: 0.65; }
-    }
-    #prediccion-delta { margin: 10px 0 0; font-family: "JetBrains Mono", monospace; font-size: 12px; }
-    #resumen { margin: 12px 0 0; line-height: 1.6; color: var(--texto); }
-    #sobrecarga {
-      margin: 14px 0 0;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 12px;
-      color: #fde68a;
-    }
+    #semaforo[data-color="verde"] { background: var(--bambu); color: var(--papel); }
+    #semaforo[data-color="amarillo"] { background: var(--mostaza); color: var(--tinta); }
+    #semaforo[data-color="rojo"] { background: var(--terracota); color: var(--papel); }
+    #sum-estado[data-color="verde"] { color: var(--bambu); }
+    #sum-estado[data-color="amarillo"] { color: var(--mostaza); }
+    #sum-estado[data-color="rojo"] { color: var(--terracota); }
+    #prediccion-delta { margin: 10px 0 0; font-size: 14px; color: var(--secundario); }
+    #resumen { margin: 12px 0 0; line-height: 1.6; }
+    #sobrecarga { margin: 14px 0 0; font-size: 14px; color: var(--mostaza); }
 
     .seccion { margin: 48px 0 16px; font-size: 20px; }
 
@@ -250,55 +239,45 @@
     th {
       padding: 14px 16px;
       text-align: left;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px;
+      font-size: 13px;
       font-weight: 500;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
       color: var(--secundario);
     }
-    td { padding: 14px 16px; border-top: 1px solid rgba(34, 197, 94, 0.12); vertical-align: middle; }
-    td.mono, #fecha-entrega { font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--secundario); }
-    #nombre-proyecto { margin: 28px 0 0; font-size: 22px; }
+    td { padding: 14px 16px; border-top: 1px solid var(--tinta); vertical-align: middle; }
+    td.mono, #fecha-entrega { font-size: 14px; color: var(--secundario); }
+    #nombre-proyecto { margin: 36px 0 0; font-size: 36px; }
     #fecha-entrega { margin: 6px 0 0; }
 
     .persona { display: inline-flex; align-items: center; gap: 10px; }
     .avatar {
       width: 28px;
       height: 28px;
-      border-radius: 50%;
+      border-radius: 6px;
+      border: 1px solid var(--tinta);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex: 0 0 auto;
-      color: #05080a;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 12px;
-      font-weight: 500;
+      font-size: 13px;
+      font-weight: 600;
     }
     .tarjeta { padding: 18px 18px 16px; margin-top: 12px; }
     .tarjeta p { margin: 8px 0 0; }
-    .meta { color: var(--secundario); font-family: "JetBrains Mono", monospace; font-size: 12px; }
+    .meta { color: var(--secundario); font-size: 14px; }
     .evidencia { color: var(--secundario); line-height: 1.5; }
     .alerta h4 { margin: 0; font-size: 18px; font-weight: 600; }
-    .alerta .msg {
-      min-height: 96px;
-      margin-top: 8px;
-      font-family: "Space Grotesk", sans-serif;
-      font-size: 14px;
-    }
+    .alerta .msg { min-height: 96px; margin-top: 8px; font-size: 15px; }
     #standup {
       margin: 12px 0 0;
       padding: 20px;
       white-space: pre-wrap;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 12px;
+      font-family: Inter, sans-serif;
+      font-size: 15px;
       line-height: 1.7;
-      color: var(--texto);
     }
     .canales { display: flex; gap: 18px; margin-top: 14px; color: var(--secundario); }
     .canales label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
-    input[type="radio"] { accent-color: var(--verde); width: auto; margin: 0; }
+    input[type="radio"] { accent-color: var(--bambu); width: auto; margin: 0; }
 
     #lista-compromisos, #lista-alertas { margin-top: 8px; }
 
@@ -313,61 +292,62 @@
       inset: 0;
       z-index: 50;
       align-items: center;
-      justify-content: center;
-      background: rgba(5, 8, 10, 0.72);
-      backdrop-filter: blur(8px);
+      justify-content: flex-start;
+      padding: 18vh 8vw;
+      background: var(--papel);
     }
     .scan-panel {
-      width: min(420px, calc(100% - 40px));
+      width: min(460px, 100%);
       padding: 28px 24px;
     }
     .scan-pista {
       position: relative;
-      height: 2px;
+      height: 4px;
       overflow: hidden;
-      background: rgba(34, 197, 94, 0.15);
+      background: var(--papel);
+      border: 1px solid var(--tinta);
     }
     .scan-barra {
       position: absolute;
       top: 0;
-      left: -40%;
-      width: 40%;
+      left: -35%;
+      width: 35%;
       height: 100%;
-      background: linear-gradient(90deg, transparent, #22c55e, #4ade80, transparent);
-      box-shadow: 0 0 12px #22c55e;
-      animation: barrer 1.35s ease-in-out infinite;
+      background: var(--mostaza);
+      animation: barrer 1.4s linear infinite;
     }
     @keyframes barrer {
-      0% { left: -40%; }
+      0% { left: -35%; }
       100% { left: 100%; }
     }
-    #scan-texto {
-      margin: 18px 0 0;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 13px;
-      color: var(--verde-hover);
-    }
-    #scan-progreso {
-      margin: 0 0 14px;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 32px;
-      font-weight: 500;
-      color: var(--verde);
-    }
+    #scan-texto { margin: 18px 0 0; font-size: 16px; }
+    #scan-progreso { margin: 0 0 14px; font-size: 48px; line-height: 1; }
 
     .pasos {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      gap: 8px 12px;
-      margin: 0 0 18px;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 12px;
-      letter-spacing: 0.04em;
+      align-items: flex-end;
+      gap: 10px 28px;
+      margin: 0 0 36px;
       color: var(--secundario);
     }
-    .pasos .listo { color: var(--verde); }
-    .pasos .listo::after { content: " ✓"; }
+    .paso {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+      font-family: "Instrument Serif", serif;
+      font-size: 22px;
+    }
+    .paso em {
+      font-style: normal;
+      font-size: 42px;
+      line-height: 0.9;
+      color: var(--tinta);
+    }
+    .paso-ok { display: none; width: 18px; height: 18px; color: var(--bambu); }
+    .pasos .listo { color: var(--bambu); }
+    .pasos .listo .paso-ok { display: inline-block; }
+    .paso-flecha { width: 18px; height: 18px; color: var(--secundario); align-self: center; }
 
     .acciones-top {
       display: flex;
@@ -376,21 +356,21 @@
       gap: 12px;
       margin-bottom: 32px;
     }
-    .btn-grande { font-size: 18px; padding: 16px 32px; }
+    .btn-grande { font-size: 18px; padding: 16px 22px; margin-left: 18px; }
     .btn-suave {
-      background: transparent;
-      color: var(--verde);
-      border: 1px solid var(--borde);
-      box-shadow: none;
+      background: var(--tarjeta);
+      color: var(--tinta);
+      border: 1px solid var(--tinta);
+      box-shadow: 3px 3px 0 var(--tinta);
     }
-    .btn-suave:hover {
-      background: rgba(34, 197, 94, 0.12);
-      color: var(--verde-hover);
-      box-shadow: 0 0 18px rgba(34, 197, 94, 0.35);
-    }
+    .btn-suave:hover { background: var(--tarjeta); color: var(--tinta); }
 
-    .ficha { margin-top: 16px; padding: 20px; }
-    .ficha.glass:hover { transform: none; box-shadow: none; border-color: var(--borde); }
+    .ficha { margin-top: 22px; padding: 22px 22px 26px; }
+    .ficha .etiqueta.titulo-ficha {
+      font-family: "Instrument Serif", serif;
+      font-size: 26px;
+      color: var(--tinta);
+    }
     .ficha .etiqueta { margin-top: 0; }
     .ficha .campo { display: block; margin-top: 16px; }
     .ficha input, .ficha textarea, .ficha select { margin-top: 8px; }
@@ -407,38 +387,35 @@
       align-items: center;
       gap: 8px;
       padding: 6px 8px 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--borde);
-      background: rgba(34, 197, 94, 0.08);
+      border-radius: 6px;
+      border: 1px solid var(--tinta);
+      background: var(--papel);
       font-size: 14px;
     }
     .chip button, .btn-x {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       border: 0;
       background: transparent;
-      color: var(--secundario);
+      color: var(--tinta);
       cursor: pointer;
       font: inherit;
+      padding: 0;
     }
     .btn-x {
       width: 42px;
       height: 42px;
       margin-bottom: 2px;
-      border: 1px solid var(--borde);
-      border-radius: 50%;
-      color: var(--texto);
+      border: 1px solid var(--tinta);
+      border-radius: 6px;
+      background: var(--tarjeta);
     }
-    .btn-x:hover, .chip button:hover { color: #fecaca; }
     .campo.invalido input, .campo.invalido textarea, .campo.invalido select,
-    .ficha.invalido, .ficha.glass.invalido:hover {
-      border-color: #f87171;
+    .ficha.invalido {
+      border-color: var(--terracota);
     }
-    .aviso-campo {
-      margin: 8px 0 0;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px;
-      letter-spacing: 0.04em;
-      color: #fecaca;
-    }
+    .aviso-campo { margin: 8px 0 0; font-size: 13px; color: var(--terracota); }
     .cuatro {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -446,12 +423,7 @@
       margin: 0 0 32px;
     }
     .mini { padding: 16px 18px; }
-    .num {
-      margin: 12px 0 0;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 28px;
-      font-weight: 500;
-    }
+    .num { margin: 12px 0 0; font-size: 36px; line-height: 1; }
     .fila-titulo {
       display: flex;
       align-items: center;
@@ -461,30 +433,36 @@
     }
     .fila-titulo .seccion { margin: 0; }
     .btn-mini {
-      border: 1px solid var(--borde);
-      background: transparent;
-      color: var(--texto);
-      border-radius: 999px;
-      padding: 8px 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--tinta);
+      background: var(--tarjeta);
+      color: var(--tinta);
+      border-radius: 6px;
+      padding: 8px 12px;
       font: inherit;
-      font-size: 13px;
+      font-size: 14px;
       cursor: pointer;
+      box-shadow: 3px 3px 0 var(--tinta);
     }
-    .btn-mini:hover { border-color: var(--verde); color: var(--verde-hover); }
+    .btn-mini:active { transform: translate(3px, 3px); box-shadow: none; }
+    .btn svg, .btn-mini svg, .btn-x svg, .chip svg, .paso-ok svg, .paso-flecha svg {
+      width: 16px;
+      height: 16px;
+    }
     .toast {
       position: fixed;
-      left: 50%;
-      bottom: 24px;
-      transform: translateX(-50%);
+      left: 20px;
+      bottom: 20px;
       z-index: 80;
-      padding: 12px 18px;
-      border-radius: 999px;
-      background: rgba(19, 32, 25, 0.92);
-      border: 1px solid var(--verde);
-      color: var(--verde-hover);
-      box-shadow: 0 0 24px rgba(34, 197, 94, 0.35);
-      font-family: "JetBrains Mono", monospace;
-      font-size: 13px;
+      padding: 12px 16px;
+      border-radius: 6px;
+      background: var(--tarjeta);
+      border: 1px solid var(--tinta);
+      color: var(--tinta);
+      box-shadow: 3px 3px 0 var(--tinta);
+      font-size: 15px;
     }
 
     @media (min-width: 760px) {
@@ -498,14 +476,14 @@
       aside {
         position: sticky;
         top: 0;
-        width: 280px;
+        width: 38%;
+        max-width: 460px;
         height: 100vh;
         flex-shrink: 0;
-        padding: 48px 32px;
-        border-right: 1px solid var(--borde);
+        padding: 72px 36px 48px 56px;
+        border-right: 1px solid var(--tinta);
       }
-      main { padding: 48px 64px 96px; max-width: 1080px; }
-      h2 { font-size: 36px; }
+      main { padding: 88px 9vw 120px 48px; max-width: none; }
       .fila-estado { grid-template-columns: 0.9fr 1fr 1.5fr; }
       .resumen-card { grid-column: auto; }
     }
@@ -513,10 +491,14 @@
       .cuatro { grid-template-columns: repeat(4, 1fr); }
     }
     @media (max-width: 640px) {
-      h1 { font-size: 34px; }
+      h1 { font-size: 42px; }
       h2 { font-size: 26px; }
       .btn { width: 100%; }
+      .fila-titulo { flex-wrap: wrap; }
+      .btn-grande { margin-left: 0; }
       .acciones-top { flex-direction: column; align-items: stretch; }
+      .marca { max-width: none; }
+      aside { border-bottom: 1px solid var(--tinta); }
       textarea { min-height: 160px; }
       .ficha textarea { min-height: 0; }
       .fila-func { flex-direction: column; align-items: stretch; }
@@ -536,7 +518,8 @@
     <aside>
       <div class="marca">
         <p class="etiqueta">SI for Teams</p>
-        <h1>Pulso</h1>
+        <h1>Tómale el <span class="marca-pulso">pulso</span> a tu equipo</h1>
+        <p class="voz">Lo que se dijeron, lo que prometieron y en qué anda el trabajo, en una sola mirada.</p>
       </div>
       <p class="estado" id="estado-wrap">
         <span class="punto"></span>
@@ -552,15 +535,15 @@
       <div id="caja-ok" class="hidden"></div>
 
       <nav class="pasos" aria-label="Pasos">
-        <span id="paso-plan">1 Planear</span>
-        <span aria-hidden="true">→</span>
-        <span id="paso-comp">2 Compromisos</span>
-        <span aria-hidden="true">→</span>
-        <span id="paso-ayuda">3 Ayuda</span>
+        <span class="paso" id="paso-plan"><em>01</em> Planear <i data-lucide="check" class="paso-ok"></i></span>
+        <i data-lucide="arrow-right" class="paso-flecha" aria-hidden="true"></i>
+        <span class="paso" id="paso-comp"><em>02</em> Compromisos <i data-lucide="check" class="paso-ok"></i></span>
+        <i data-lucide="arrow-right" class="paso-flecha" aria-hidden="true"></i>
+        <span class="paso" id="paso-ayuda"><em>03</em> Ayuda <i data-lucide="check" class="paso-ok"></i></span>
       </nav>
       <div class="acciones-top">
-        <button type="button" id="btn-ejemplo" class="btn btn-suave">⚡ Cargar ejemplo</button>
-        <button type="button" id="btn-todo" class="btn btn-grande">▶ Analizar todo</button>
+        <button type="button" id="btn-ejemplo" class="btn btn-suave"><i data-lucide="book-open"></i> Cargar ejemplo</button>
+        <button type="button" id="btn-todo" class="btn btn-grande"><i data-lucide="arrow-right"></i> Analizar todo</button>
       </div>
 
       <div class="tab-barra" id="tab-barra" role="tablist">
@@ -571,10 +554,11 @@
       </div>
 
       <section id="panel-plan" role="tabpanel">
-        <h2>Plan</h2>
+        <h2>El plan</h2>
+        <p class="voz">Cuéntanos el proyecto como se lo contarías a alguien del equipo.</p>
         <form id="form-plan">
           <article class="glass ficha" id="sec-proyecto">
-            <p class="etiqueta">Proyecto</p>
+            <p class="etiqueta titulo-ficha">Proyecto</p>
             <label class="campo" id="campo-nombre">
               <span class="etiqueta">Nombre del cliente o proyecto</span>
               <input id="proy-nombre" type="text" autocomplete="off" />
@@ -586,7 +570,7 @@
           </article>
 
           <article class="glass ficha" id="sec-func">
-            <p class="etiqueta">Funcionalidades</p>
+            <p class="etiqueta titulo-ficha">Funcionalidades</p>
             <div class="fila-func">
               <input id="func-input" type="text" placeholder="Ej. carrito persistente" autocomplete="off" />
               <button type="button" id="btn-func" class="btn">+ Agregar</button>
@@ -595,7 +579,7 @@
           </article>
 
           <article class="glass ficha" id="sec-fechas">
-            <p class="etiqueta">Fechas</p>
+            <p class="etiqueta titulo-ficha">Fechas</p>
             <div class="fila-fechas">
               <label class="campo" id="campo-inicio">
                 <span class="etiqueta">Fecha de inicio</span>
@@ -609,19 +593,19 @@
           </article>
 
           <article class="glass ficha" id="sec-equipo">
-            <p class="etiqueta">Equipo</p>
+            <p class="etiqueta titulo-ficha">Equipo</p>
             <div id="lista-equipo"></div>
             <button type="button" id="btn-persona" class="btn btn-suave">+ Agregar persona</button>
           </article>
 
           <article class="glass ficha" id="sec-prioridad">
             <label class="campo" id="campo-prioridad">
-              <span class="etiqueta">Prioridad (opcional)</span>
+              <span class="etiqueta titulo-ficha">Prioridad, si hay una</span>
               <input id="prioridad" type="text" placeholder="¿Qué es lo más importante entregar primero?" autocomplete="off" />
             </label>
           </article>
         </form>
-        <button type="button" id="btn-plan" class="btn">Generar plan</button>
+        <button type="button" id="btn-plan" class="btn"><i data-lucide="pen-line"></i> Armar el plan</button>
         <div id="resultado-plan" class="hidden">
           <h3 id="nombre-proyecto"></h3>
           <p id="fecha-entrega"></p>
@@ -642,8 +626,9 @@
       </section>
 
       <section id="panel-comp" class="hidden" role="tabpanel">
-        <h2>Compromisos</h2>
-        <label class="etiqueta" for="chat">Chat</label>
+        <h2>Los compromisos</h2>
+        <p class="voz">Pega lo que se dijeron. De ahí sale quién prometió qué.</p>
+        <label class="etiqueta" for="chat">La conversación</label>
         <textarea id="chat">[2026-11-24 10:12] Sofía: Buenos días equipo. Hoy arrancamos la integración Stripe.
 [2026-11-24 10:15] Diego: Yo tomo el endpoint de webhooks. Ana, ¿puedes armar el formulario de tarjeta?
 [2026-11-24 10:16] Ana: Sí, lo saco mañana.
@@ -656,7 +641,7 @@
 [2026-11-27 16:30] Diego: Sigo bloqueado con Stripe. ¿Luis alcanzaste a verlo?
 [2026-11-28 09:10] Sofía: Standup: Ana espera review, Diego con Stripe, Luis ¿status del review del viernes?
 [2026-11-28 09:12] Luis: Se me pasó. Lo veo hoy en la tarde.</textarea>
-        <button type="button" id="btn-comp" class="btn">Detectar compromisos</button>
+        <button type="button" id="btn-comp" class="btn"><i data-lucide="search"></i> Ver los compromisos</button>
         <div id="lista-compromisos"></div>
       </section>
 
@@ -679,8 +664,9 @@
             <p id="sum-retraso" class="num">0</p>
           </article>
         </div>
-        <h2>Quién necesita ayuda</h2>
-        <button type="button" id="btn-ayuda" class="btn">Analizar proyecto</button>
+        <h2>Quién necesita una mano</h2>
+        <p class="voz">Aquí se ve quién está atorado y quién puede echarle una mano.</p>
+        <button type="button" id="btn-ayuda" class="btn"><i data-lucide="hand-helping"></i> Ver quién necesita una mano</button>
 
         <div id="resultado-ayuda" class="hidden">
           <div class="fila-estado">
@@ -692,7 +678,7 @@
               </div>
             </div>
             <div id="tarjeta-prediccion" class="glass">
-              <p class="etiqueta">Predicción de entrega</p>
+              <p class="etiqueta">Cuándo podría quedar listo</p>
               <p id="prediccion-fecha"></p>
               <p id="prediccion-delta"></p>
             </div>
@@ -703,27 +689,27 @@
             </div>
           </div>
 
-          <h3 class="seccion">Personas</h3>
+          <h3 class="seccion">Quién está atorado</h3>
           <div id="lista-alertas"></div>
 
           <div class="fila-titulo">
-            <h3 class="seccion">Standup</h3>
-            <button type="button" id="copiar-standup" class="btn-mini">📋 Copiar</button>
+            <h3 class="seccion">Para el standup</h3>
+            <button type="button" id="copiar-standup" class="btn-mini"><i data-lucide="copy"></i> Copiar</button>
           </div>
           <pre id="standup" class="glass"></pre>
 
-          <h3 class="seccion">Enviar</h3>
+          <h3 class="seccion">Compártelo</h3>
           <div class="canales">
             <label><input type="radio" name="canal" id="canal-discord" value="discord" checked /> Discord</label>
             <label><input type="radio" name="canal" id="canal-whatsapp" value="whatsapp" /> WhatsApp</label>
           </div>
           <div id="panel-discord">
-            <button type="button" id="btn-discord" class="btn">Enviar a Discord</button>
+            <button type="button" id="btn-discord" class="btn"><i data-lucide="send"></i> Enviar a Discord</button>
           </div>
           <div id="panel-whatsapp" class="hidden">
             <label class="etiqueta" for="numero-wa">Número</label>
             <input id="numero-wa" type="text" inputmode="numeric" placeholder="5216141234567" />
-            <a id="btn-wa-standup" href="https://wa.me/" target="_blank" rel="noopener" class="btn">Abrir en WhatsApp</a>
+            <a id="btn-wa-standup" href="https://wa.me/" target="_blank" rel="noopener" class="btn"><i data-lucide="message-circle"></i> Abrir en WhatsApp</a>
           </div>
         </div>
       </section>
@@ -734,10 +720,11 @@
     <div class="scan-panel glass">
       <div class="scan-pista"><div class="scan-barra"></div></div>
       <p id="scan-progreso" class="hidden">1/3</p>
-      <p id="scan-texto">Leyendo el chat…</p>
+      <p id="scan-texto">Leyendo lo que tu equipo platicó…</p>
     </div>
   </div>
-  <div id="aviso-copiado" class="toast hidden">¡Copiado!</div>
+  <div id="aviso-copiado" class="toast hidden">Listo, ya está copiado</div>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 
   <script>
     const ICONOS = {
@@ -747,10 +734,9 @@
       "pendiente": "pendiente"
     };
     const FRASES = [
-      "Leyendo el chat…",
-      "Cruzando con GitHub…",
-      "Detectando bloqueos…",
-      "La Super Intelligence está pensando…"
+      "Leyendo lo que tu equipo platicó…",
+      "Revisando quién se comprometió a qué…",
+      "Buscando quién necesita una mano…"
     ];
     const memoria = { plan: null, compromisos: null, standup: "" };
     let cargas = 0;
@@ -781,10 +767,10 @@
     }
 
     function colorPersona(nombre) {
-      const conocidos = { ana: "#22c55e", diego: "#38bdf8", luis: "#fbbf24", sofia: "#e879f9" };
+      const conocidos = { ana: "#1F3D2B", diego: "#D9822B", luis: "#C0492B", sofia: "#1A1A1A" };
       const clave = clavePersona(nombre);
       if (conocidos[clave]) return conocidos[clave];
-      const paleta = ["#22c55e", "#38bdf8", "#fbbf24", "#e879f9", "#fb7185", "#2dd4bf"];
+      const paleta = ["#1F3D2B", "#D9822B", "#C0492B", "#1A1A1A", "#6B6B6B"];
       let n = 0;
       for (let i = 0; i < clave.length; i++) n = (n + clave.charCodeAt(i)) % paleta.length;
       return paleta[n];
@@ -793,7 +779,18 @@
     function avatar(nombre) {
       const limpio = String(nombre || "?").trim();
       const inicial = (limpio.charAt(0) || "?").toUpperCase();
-      return "<span class='avatar' style='background:" + colorPersona(limpio) + "'>" + escapar(inicial) + "</span>";
+      const fondo = colorPersona(limpio);
+      const tinta = fondo === "#D9822B" ? "#1A1A1A" : "#F4F1EA";
+      return "<span class='avatar' style='background:" + fondo + ";color:" + tinta + "'>" + escapar(inicial) + "</span>";
+    }
+
+    function etiquetaEstado(nombre) {
+      const mapa = { verde: "Vamos bien", amarillo: "Ojo con esto", rojo: "Necesitamos ayuda" };
+      return mapa[nombre] || nombre;
+    }
+
+    function dibujarIconos() {
+      if (window.lucide) lucide.createIcons({ attrs: { "stroke-width": 1.5 } });
     }
 
     function prepararEntrada(el, i) {
@@ -936,15 +933,17 @@
       const dias = Number(p.dias);
       fecha.textContent = p.fin || "";
       const signo = dias > 0 ? "+" : "";
-      delta.textContent = signo + dias + " días vs. fecha comprometida";
-      delta.className = dias > 0 ? "meta" : "meta";
-      delta.style.color = dias > 0 ? "#fca5a5" : "#4ade80";
+      delta.textContent = signo + dias + " días frente a la fecha que se prometió";
+      delta.className = "meta";
+      delta.style.color = dias > 0 ? "#C0492B" : "#1F3D2B";
       tarjeta.classList.remove("hidden");
     }
 
     function pintarDiagnostico(d) {
       const nombre = String(d.semaforo || "");
-      document.getElementById("semaforo").textContent = nombre.toUpperCase();
+      const semaforo = document.getElementById("semaforo");
+      semaforo.textContent = etiquetaEstado(nombre);
+      semaforo.dataset.color = nombre;
       document.getElementById("semaforo-luz").dataset.color = nombre;
       pintarPrediccion(d.prediccion);
       document.getElementById("resumen").textContent = d.resumen || "";
@@ -965,14 +964,14 @@
         tarjeta.innerHTML =
           "<h4 class='persona'>" + avatar(a.persona) + escapar(a.persona) + "</h4>" +
           "<p>" + escapar(a.problema) + "</p>" +
-          "<p class='etiqueta'>Evidencia</p>" +
+          "<p class='etiqueta'>Por qué lo sabemos</p>" +
           "<p class='evidencia'>" + escapar(a.evidencia) + "</p>" +
-          "<p class='etiqueta'>Puede ayudar</p>" +
+          "<p class='etiqueta'>Quién puede echar una mano</p>" +
           "<p class='persona'>" + avatar(a.quien_puede_ayudar) + escapar(a.quien_puede_ayudar) + "</p>" +
-          "<label class='etiqueta'>Mensaje</label>" +
+          "<label class='etiqueta'>Un mensaje para escribirle</label>" +
           "<textarea class='msg'></textarea>" +
-          "<button type='button' class='btn-mini copiar-msg'>📋 Copiar</button>" +
-          "<a class='wa btn' target='_blank' rel='noopener'>Mandar por WhatsApp</a>";
+          "<button type='button' class='btn-mini copiar-msg'><i data-lucide='copy'></i> Copiar</button>" +
+          "<a class='wa btn' target='_blank' rel='noopener'><i data-lucide='message-circle'></i> Escribirle por WhatsApp</a>";
         const area = tarjeta.querySelector(".msg");
         const link = tarjeta.querySelector(".wa");
         area.value = a.mensaje_sugerido || "";
@@ -996,6 +995,7 @@
       resultado.classList.remove("hidden");
       resultado.querySelectorAll(".fila-estado .glass, #standup").forEach(prepararEntrada);
       actualizarWhatsappStandup();
+      dibujarIconos();
     }
 
     const ROLES = ["Frontend", "Backend", "Full-stack", "Diseño", "QA", "PM"];
@@ -1029,7 +1029,7 @@
         "<label class='campo'><span class='etiqueta'>Nombre</span><input class='p-nombre' type='text' autocomplete='off' /></label>" +
         "<label class='campo'><span class='etiqueta'>Rol</span><select class='p-rol'>" + opcionesRol(persona.rol) + "</select></label>" +
         "<label class='campo'><span class='etiqueta'>Habilidades</span><input class='p-hab' type='text' placeholder='sabe de pagos' autocomplete='off' /></label>" +
-        "<button type='button' class='btn-x' aria-label='Quitar persona'>✕</button>";
+        "<button type='button' class='btn-x' aria-label='Quitar persona'><i data-lucide='x'></i></button>";
       fila.querySelector(".p-nombre").value = persona.nombre || "";
       fila.querySelector(".p-hab").value = persona.habilidades || "";
       fila.querySelector(".btn-x").addEventListener("click", function () {
@@ -1037,6 +1037,7 @@
         guardarFormulario();
       });
       document.getElementById("lista-equipo").appendChild(fila);
+      dibujarIconos();
     }
 
     function pintarChips() {
@@ -1050,7 +1051,7 @@
         const quitar = document.createElement("button");
         quitar.type = "button";
         quitar.setAttribute("aria-label", "Quitar");
-        quitar.textContent = "✕";
+        quitar.innerHTML = "<i data-lucide='x'></i>";
         quitar.addEventListener("click", function () {
           funcionalidades.splice(i, 1);
           pintarChips();
@@ -1060,6 +1061,7 @@
         chip.appendChild(quitar);
         caja.appendChild(chip);
       });
+      dibujarIconos();
     }
 
     function agregarFuncionalidad() {
@@ -1321,7 +1323,9 @@
 
     function pintarResumenes(d) {
       const nombre = String((d && d.semaforo) || "");
-      document.getElementById("sum-estado").textContent = nombre ? nombre.toUpperCase() : "—";
+      const estado = document.getElementById("sum-estado");
+      estado.textContent = nombre ? etiquetaEstado(nombre) : "—";
+      estado.dataset.color = nombre;
       contarHasta(document.getElementById("sum-bloqueadas"), (d && d.alertas ? d.alertas.length : 0), false);
       const incumplidos = (memoria.compromisos || []).filter(function (c) {
         return c.estado === "incumplido";
@@ -1468,6 +1472,7 @@
     mostrarPestana("plan");
     window.addEventListener("load", function () { mostrarPestana("plan"); });
     cargarEstado();
+    dibujarIconos();
   </script>
 </body>
 </html>
