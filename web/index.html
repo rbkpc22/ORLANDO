@@ -4,40 +4,518 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Pulso · SI for Teams</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    input[type="date"] { color-scheme: dark; }
+    :root {
+      --fondo: #05080a;
+      --verde: #22c55e;
+      --verde-hover: #4ade80;
+      --texto: #e6f4ea;
+      --secundario: #7c8b84;
+      --borde: rgba(34, 197, 94, 0.2);
+      --vidrio: rgba(255, 255, 255, 0.03);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      color: var(--texto);
+      font-family: "Space Grotesk", sans-serif;
+      background-color: var(--fondo);
+      background-image:
+        linear-gradient(rgba(34, 197, 94, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 197, 94, 0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+
+    .app {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    aside {
+      padding: 28px 20px 8px;
+    }
+    .marca { position: relative; }
+    .marca::before {
+      content: "";
+      position: absolute;
+      width: 240px;
+      height: 160px;
+      left: -30px;
+      top: -50px;
+      background: radial-gradient(circle, rgba(34, 197, 94, 0.45), transparent 68%);
+      filter: blur(12px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .marca > * { position: relative; z-index: 1; }
+    h1 {
+      margin: 8px 0 0;
+      font-size: 40px;
+      line-height: 1;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+    }
+    h2 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+    }
+    .etiqueta {
+      margin: 0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--secundario);
+    }
+    .estado {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 28px 0 0;
+    }
+    .punto {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #facc15;
+      box-shadow: 0 0 10px #facc15;
+    }
+    .si-on .punto { background: var(--verde); box-shadow: 0 0 10px var(--verde); }
+    #estado-si { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--secundario); }
+
+    label.etiqueta { display: block; margin-top: 28px; }
+    input, textarea {
+      width: 100%;
+      margin-top: 10px;
+      padding: 14px 16px;
+      color: var(--texto);
+      font: inherit;
+      background: var(--vidrio);
+      border: 1px solid var(--borde);
+      border-radius: 16px;
+      outline: none;
+    }
+    input[type="date"] { color-scheme: dark; font-family: "JetBrains Mono", monospace; max-width: 220px; }
+    textarea { min-height: 180px; resize: vertical; line-height: 1.55; }
+    #chat { font-family: "JetBrains Mono", monospace; font-size: 12px; }
+    input:focus, textarea:focus { border-color: var(--verde); }
+
+    main {
+      padding: 12px 20px 72px;
+      min-width: 0;
+    }
+    .avisos { min-height: 0; }
+    #caja-error, #caja-ok {
+      margin-bottom: 20px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      backdrop-filter: blur(12px);
+    }
+    #caja-error { color: #fecaca; background: rgba(127, 29, 29, 0.35); border: 1px solid rgba(248, 113, 113, 0.45); }
+    #caja-ok { color: var(--verde-hover); background: var(--vidrio); border: 1px solid var(--borde); }
+
+    .tab-barra {
+      position: relative;
+      display: flex;
+      gap: 4px;
+      width: max-content;
+      max-width: 100%;
+      margin: 8px 0 36px;
+      padding: 4px;
+      overflow-x: auto;
+      border: 1px solid var(--borde);
+      border-radius: 999px;
+      background: var(--vidrio);
+      backdrop-filter: blur(12px);
+    }
+    .tab-barra button {
+      position: relative;
+      z-index: 1;
+      flex: 0 0 auto;
+      border: 0;
+      background: transparent;
+      color: var(--secundario);
+      font: inherit;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-barra button.activa { color: #05080a; }
+    #tab-indicador {
+      position: absolute;
+      top: 4px;
+      left: 0;
+      height: calc(100% - 8px);
+      width: 0;
+      border-radius: 999px;
+      background: var(--verde);
+      transition: transform 0.28s ease, width 0.28s ease;
+    }
+
+    .bloque { margin-top: 8px; }
+    .bloque + .bloque { margin-top: 56px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 20px;
+      padding: 12px 22px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--verde);
+      color: #05080a;
+      font: inherit;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.35);
+      transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+    .btn:hover {
+      background: var(--verde-hover);
+      box-shadow: 0 0 34px rgba(34, 197, 94, 0.7);
+    }
+
+    .glass {
+      background: var(--vidrio);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--borde);
+      border-radius: 16px;
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    @media (hover: hover) {
+      .glass:hover {
+        border-color: rgba(34, 197, 94, 0.75);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      }
+    }
+
+    .fila-estado {
+      display: grid;
+      gap: 16px;
+      margin-top: 28px;
+    }
+    .fila-estado .glass { padding: 22px; }
+    #semaforo, #prediccion-fecha {
+      margin: 14px 0 0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 22px;
+      font-weight: 500;
+    }
+    .luz-fila { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+    .luz-fila #semaforo { margin: 0; }
+    #semaforo-luz {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--secundario);
+      animation: pulso 1.8s ease-in-out infinite;
+    }
+    #semaforo-luz[data-color="verde"] { background: #22c55e; box-shadow: 0 0 16px #22c55e; }
+    #semaforo-luz[data-color="amarillo"] { background: #facc15; box-shadow: 0 0 16px #facc15; }
+    #semaforo-luz[data-color="rojo"] { background: #ef4444; box-shadow: 0 0 16px #ef4444; }
+    @keyframes pulso {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+    #prediccion-delta { margin: 10px 0 0; font-family: "JetBrains Mono", monospace; font-size: 12px; }
+    #resumen { margin: 12px 0 0; line-height: 1.6; color: var(--texto); }
+    #sobrecarga {
+      margin: 14px 0 0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      color: #fde68a;
+    }
+
+    .seccion { margin: 48px 0 16px; font-size: 20px; }
+
+    .tabla-wrap { margin-top: 28px; overflow-x: auto; }
+    table { width: 100%; min-width: 640px; border-collapse: collapse; }
+    th {
+      padding: 14px 16px;
+      text-align: left;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--secundario);
+    }
+    td { padding: 14px 16px; border-top: 1px solid rgba(34, 197, 94, 0.12); vertical-align: middle; }
+    td.mono, #fecha-entrega { font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--secundario); }
+    #nombre-proyecto { margin: 28px 0 0; font-size: 22px; }
+    #fecha-entrega { margin: 6px 0 0; }
+
+    .persona { display: inline-flex; align-items: center; gap: 10px; }
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      color: #05080a;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .tarjeta { padding: 18px 18px 16px; margin-top: 12px; }
+    .tarjeta p { margin: 8px 0 0; }
+    .meta { color: var(--secundario); font-family: "JetBrains Mono", monospace; font-size: 12px; }
+    .evidencia { color: var(--secundario); line-height: 1.5; }
+    .alerta h4 { margin: 0; font-size: 18px; font-weight: 600; }
+    .alerta .msg {
+      min-height: 96px;
+      margin-top: 8px;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 14px;
+    }
+    #standup {
+      margin: 12px 0 0;
+      padding: 20px;
+      white-space: pre-wrap;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      line-height: 1.7;
+      color: var(--texto);
+    }
+    .canales { display: flex; gap: 18px; margin-top: 14px; color: var(--secundario); }
+    .canales label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+    input[type="radio"] { accent-color: var(--verde); width: auto; margin: 0; }
+
+    #lista-compromisos, #lista-alertas { margin-top: 8px; }
+
+    @keyframes subir {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .entra { animation: subir 0.5s ease both; }
+
+    #spinner {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      background: rgba(5, 8, 10, 0.72);
+      backdrop-filter: blur(8px);
+    }
+    .scan-panel {
+      width: min(420px, calc(100% - 40px));
+      padding: 28px 24px;
+    }
+    .scan-pista {
+      position: relative;
+      height: 2px;
+      overflow: hidden;
+      background: rgba(34, 197, 94, 0.15);
+    }
+    .scan-barra {
+      position: absolute;
+      top: 0;
+      left: -40%;
+      width: 40%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, #22c55e, #4ade80, transparent);
+      box-shadow: 0 0 12px #22c55e;
+      animation: barrer 1.35s ease-in-out infinite;
+    }
+    @keyframes barrer {
+      0% { left: -40%; }
+      100% { left: 100%; }
+    }
+    #scan-texto {
+      margin: 18px 0 0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      color: var(--verde-hover);
+    }
+    #scan-progreso {
+      margin: 0 0 14px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 32px;
+      font-weight: 500;
+      color: var(--verde);
+    }
+
+    .pasos {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      margin: 0 0 18px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: var(--secundario);
+    }
+    .pasos .listo { color: var(--verde); }
+    .pasos .listo::after { content: " ✓"; }
+
+    .acciones-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .btn-grande { font-size: 18px; padding: 16px 32px; }
+    .btn-suave {
+      background: transparent;
+      color: var(--verde);
+      border: 1px solid var(--borde);
+      box-shadow: none;
+    }
+    .btn-suave:hover {
+      background: rgba(34, 197, 94, 0.12);
+      color: var(--verde-hover);
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.35);
+    }
+    .cuatro {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 0 0 32px;
+    }
+    .mini { padding: 16px 18px; }
+    .num {
+      margin: 12px 0 0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      font-weight: 500;
+    }
+    .fila-titulo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 48px;
+    }
+    .fila-titulo .seccion { margin: 0; }
+    .btn-mini {
+      border: 1px solid var(--borde);
+      background: transparent;
+      color: var(--texto);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-mini:hover { border-color: var(--verde); color: var(--verde-hover); }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      z-index: 80;
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: rgba(19, 32, 25, 0.92);
+      border: 1px solid var(--verde);
+      color: var(--verde-hover);
+      box-shadow: 0 0 24px rgba(34, 197, 94, 0.35);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+    }
+
+    @media (min-width: 760px) {
+      .fila-estado { grid-template-columns: 1fr 1fr; }
+      .resumen-card { grid-column: 1 / -1; }
+    }
+    @media (min-width: 960px) {
+      .app { flex-direction: row; align-items: stretch; }
+      aside {
+        position: sticky;
+        top: 0;
+        width: 280px;
+        height: 100vh;
+        flex-shrink: 0;
+        padding: 48px 32px;
+        border-right: 1px solid var(--borde);
+      }
+      main { padding: 48px 64px 96px; max-width: 1080px; }
+      h2 { font-size: 36px; }
+      .fila-estado { grid-template-columns: 0.9fr 1fr 1.5fr; }
+      .resumen-card { grid-column: auto; }
+    }
+    @media (min-width: 900px) {
+      .cuatro { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 640px) {
+      h1 { font-size: 34px; }
+      h2 { font-size: 26px; }
+      .btn { width: 100%; }
+      .acciones-top { flex-direction: column; align-items: stretch; }
+      textarea { min-height: 160px; }
+      .cuatro { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
   </style>
 </head>
-<body class="min-h-screen bg-[#0b1410] text-[#e6f4ea]">
-  <div class="flex min-h-screen flex-col md:flex-row">
-    <aside class="w-full border-b border-[#22c55e]/40 bg-[#132019] p-6 md:sticky md:top-0 md:h-screen md:w-80 md:shrink-0 md:border-b-0 md:border-r">
-      <h1 class="text-3xl font-bold text-[#4ade80]">🌱 Pulso</h1>
-      <p class="mt-3 text-sm leading-relaxed text-[#e6f4ea]/80">
-        Lo que el equipo dice, lo que el tablero dice y lo que el código dice, conectados.
-      </p>
-      <label for="hoy" class="mt-8 block text-sm font-semibold text-[#4ade80]">Fecha de hoy</label>
-      <input id="hoy" type="date" class="mt-2 w-full rounded-xl border border-[#22c55e]/50 bg-[#0b1410] px-3 py-2 text-[#e6f4ea] outline-none focus:ring-2 focus:ring-[#22c55e]" />
-      <p class="mt-6 text-sm">
-        <span class="font-bold">SI:</span>
+<body>
+  <div class="app">
+    <aside>
+      <div class="marca">
+        <p class="etiqueta">SI for Teams</p>
+        <h1>Pulso</h1>
+      </div>
+      <p class="estado" id="estado-wrap">
+        <span class="punto"></span>
+        <span class="etiqueta">SI</span>
         <span id="estado-si">revisando…</span>
       </p>
+      <label class="etiqueta" for="hoy">Hoy</label>
+      <input id="hoy" type="date" />
     </aside>
 
-    <main class="min-w-0 flex-1 p-4 md:p-8">
-      <div id="caja-error" class="mb-4 hidden rounded-xl border border-red-500 bg-red-950/80 px-4 py-3 text-red-100"></div>
-      <div id="caja-ok" class="mb-4 hidden rounded-xl border border-[#22c55e] bg-[#132019] px-4 py-3 text-[#4ade80]"></div>
+    <main>
+      <div id="caja-error" class="hidden"></div>
+      <div id="caja-ok" class="hidden"></div>
 
-      <div class="mb-6 flex flex-wrap gap-2" role="tablist">
-        <button type="button" id="tab-plan" class="rounded-xl px-4 py-3 text-lg font-bold" role="tab">Planear</button>
-        <button type="button" id="tab-comp" class="rounded-xl px-4 py-3 text-lg font-bold" role="tab">Compromisos</button>
-        <button type="button" id="tab-ayuda" class="rounded-xl px-4 py-3 text-lg font-bold" role="tab">Quién necesita ayuda</button>
+      <nav class="pasos" aria-label="Pasos">
+        <span id="paso-plan">1 Planear</span>
+        <span aria-hidden="true">→</span>
+        <span id="paso-comp">2 Compromisos</span>
+        <span aria-hidden="true">→</span>
+        <span id="paso-ayuda">3 Ayuda</span>
+      </nav>
+      <div class="acciones-top">
+        <button type="button" id="btn-ejemplo" class="btn btn-suave">⚡ Cargar ejemplo</button>
+        <button type="button" id="btn-todo" class="btn btn-grande">▶ Analizar todo</button>
+      </div>
+
+      <div class="tab-barra" id="tab-barra" role="tablist">
+        <span id="tab-indicador"></span>
+        <button type="button" id="tab-plan" role="tab">Planear</button>
+        <button type="button" id="tab-comp" role="tab">Compromisos</button>
+        <button type="button" id="tab-ayuda" role="tab">Quién necesita ayuda</button>
       </div>
 
       <section id="panel-plan" role="tabpanel">
-        <h2 class="text-2xl font-bold text-[#4ade80]">Del brief del cliente a un plan</h2>
-        <label for="brief" class="mt-4 block text-sm text-[#e6f4ea]/80">Brief del cliente</label>
-        <textarea id="brief" class="mt-2 min-h-52 w-full rounded-xl border border-[#22c55e]/50 bg-[#132019] p-4 text-[#e6f4ea] outline-none focus:ring-2 focus:ring-[#22c55e]">Cliente: Mercado Verde (e-commerce de productos orgánicos)
+        <h2>Plan</h2>
+        <label class="etiqueta" for="brief">Brief</label>
+        <textarea id="brief">Cliente: Mercado Verde (e-commerce de productos orgánicos)
 
 Necesitamos un checkout con pagos Stripe, carrito persistente y panel de pedidos.
 Fecha comprometida de entrega: 2026-12-15.
@@ -49,18 +527,18 @@ Equipo disponible:
 - Sofía: QA y coordinación
 
 Prioridad: que el flujo de pago funcione de punta a punta antes que el panel de admin.</textarea>
-        <button type="button" id="btn-plan" class="mt-4 rounded-xl bg-[#22c55e] px-5 py-3 font-bold text-[#0b1410] hover:bg-[#4ade80]">Generar plan</button>
-        <div id="resultado-plan" class="mt-6 hidden">
-          <h3 id="nombre-proyecto" class="text-xl font-bold text-[#4ade80]"></h3>
-          <p id="fecha-entrega" class="mt-1 text-sm text-[#e6f4ea]/70"></p>
-          <div class="mt-4 overflow-x-auto rounded-xl border border-[#22c55e] bg-[#132019]">
-            <table class="w-full min-w-[36rem] text-left text-sm">
-              <thead class="text-[#4ade80]">
+        <button type="button" id="btn-plan" class="btn">Generar plan</button>
+        <div id="resultado-plan" class="hidden">
+          <h3 id="nombre-proyecto"></h3>
+          <p id="fecha-entrega"></p>
+          <div class="tabla-wrap glass">
+            <table>
+              <thead>
                 <tr>
-                  <th class="px-4 py-3">Tarea</th>
-                  <th class="px-4 py-3">Responsable</th>
-                  <th class="px-4 py-3">Fecha límite</th>
-                  <th class="px-4 py-3">Días</th>
+                  <th>Tarea</th>
+                  <th>Responsable</th>
+                  <th>Fecha límite</th>
+                  <th>Días</th>
                 </tr>
               </thead>
               <tbody id="tabla-tareas"></tbody>
@@ -70,9 +548,9 @@ Prioridad: que el flujo de pago funcione de punta a punta antes que el panel de 
       </section>
 
       <section id="panel-comp" class="hidden" role="tabpanel">
-        <h2 class="text-2xl font-bold text-[#4ade80]">Compromisos detectados en el chat</h2>
-        <label for="chat" class="mt-4 block text-sm text-[#e6f4ea]/80">Chat del equipo (Slack / Discord / WhatsApp)</label>
-        <textarea id="chat" class="mt-2 min-h-64 w-full rounded-xl border border-[#22c55e]/50 bg-[#132019] p-4 text-[#e6f4ea] outline-none focus:ring-2 focus:ring-[#22c55e]">[2026-11-24 10:12] Sofía: Buenos días equipo. Hoy arrancamos la integración Stripe.
+        <h2>Compromisos</h2>
+        <label class="etiqueta" for="chat">Chat</label>
+        <textarea id="chat">[2026-11-24 10:12] Sofía: Buenos días equipo. Hoy arrancamos la integración Stripe.
 [2026-11-24 10:15] Diego: Yo tomo el endpoint de webhooks. Ana, ¿puedes armar el formulario de tarjeta?
 [2026-11-24 10:16] Ana: Sí, lo saco mañana.
 [2026-11-25 09:40] Ana: Diego, abrí el PR #12 del formulario. ¿Alguien lo revisa?
@@ -84,77 +562,105 @@ Prioridad: que el flujo de pago funcione de punta a punta antes que el panel de 
 [2026-11-27 16:30] Diego: Sigo bloqueado con Stripe. ¿Luis alcanzaste a verlo?
 [2026-11-28 09:10] Sofía: Standup: Ana espera review, Diego con Stripe, Luis ¿status del review del viernes?
 [2026-11-28 09:12] Luis: Se me pasó. Lo veo hoy en la tarde.</textarea>
-        <button type="button" id="btn-comp" class="mt-4 rounded-xl bg-[#22c55e] px-5 py-3 font-bold text-[#0b1410] hover:bg-[#4ade80]">Detectar compromisos</button>
-        <div id="lista-compromisos" class="mt-6 space-y-3"></div>
+        <button type="button" id="btn-comp" class="btn">Detectar compromisos</button>
+        <div id="lista-compromisos"></div>
       </section>
 
       <section id="panel-ayuda" class="hidden" role="tabpanel">
-        <h2 class="text-2xl font-bold text-[#4ade80]">¿Cómo va el proyecto y quién necesita ayuda?</h2>
-        <button type="button" id="btn-ayuda" class="mt-4 rounded-xl bg-[#22c55e] px-5 py-3 font-bold text-[#0b1410] hover:bg-[#4ade80]">Analizar proyecto</button>
+        <div class="cuatro" id="cuatro-resumen">
+          <article class="glass mini">
+            <p class="etiqueta">Estado del proyecto</p>
+            <p id="sum-estado" class="num">—</p>
+          </article>
+          <article class="glass mini">
+            <p class="etiqueta">Personas bloqueadas</p>
+            <p id="sum-bloqueadas" class="num">0</p>
+          </article>
+          <article class="glass mini">
+            <p class="etiqueta">Compromisos incumplidos</p>
+            <p id="sum-incumplidos" class="num">0</p>
+          </article>
+          <article class="glass mini">
+            <p class="etiqueta">Días de retraso</p>
+            <p id="sum-retraso" class="num">0</p>
+          </article>
+        </div>
+        <h2>Quién necesita ayuda</h2>
+        <button type="button" id="btn-ayuda" class="btn">Analizar proyecto</button>
 
-        <div id="resultado-ayuda" class="mt-6 hidden">
-          <div class="grid gap-4 md:grid-cols-3">
-            <div class="rounded-xl border border-[#22c55e] bg-[#132019] p-4 md:col-span-1">
-              <p class="text-sm text-[#e6f4ea]/70">Estado del proyecto</p>
-              <p id="semaforo" class="mt-2 text-2xl font-bold"></p>
+        <div id="resultado-ayuda" class="hidden">
+          <div class="fila-estado">
+            <div class="glass">
+              <p class="etiqueta">Estado</p>
+              <div class="luz-fila">
+                <span id="semaforo-luz"></span>
+                <p id="semaforo"></p>
+              </div>
             </div>
-            <div class="rounded-xl border border-[#22c55e] bg-[#132019] p-4 md:col-span-2">
+            <div id="tarjeta-prediccion" class="glass">
+              <p class="etiqueta">Predicción de entrega</p>
+              <p id="prediccion-fecha"></p>
+              <p id="prediccion-delta"></p>
+            </div>
+            <div class="glass resumen-card">
+              <p class="etiqueta">Resumen</p>
               <p id="resumen"></p>
-              <p id="sobrecarga" class="mt-3 hidden rounded-lg border border-amber-400/70 bg-amber-950/40 px-3 py-2 text-amber-100"></p>
+              <p id="sobrecarga" class="hidden"></p>
             </div>
           </div>
 
-          <h3 class="mt-8 text-xl font-bold text-[#4ade80]">🚨 Personas que necesitan ayuda</h3>
-          <div id="lista-alertas" class="mt-4 space-y-4"></div>
+          <h3 class="seccion">Personas</h3>
+          <div id="lista-alertas"></div>
 
-          <h3 class="mt-8 text-xl font-bold text-[#4ade80]">📋 Standup automático para el canal</h3>
-          <pre id="standup" class="mt-4 whitespace-pre-wrap rounded-xl border border-[#22c55e] bg-[#132019] p-4 text-sm"></pre>
-
-          <h3 class="mt-8 text-xl font-bold text-[#4ade80]">📤 Enviar standup al equipo</h3>
-          <fieldset class="mt-4">
-            <legend class="text-sm text-[#e6f4ea]/80">¿A dónde lo mandamos?</legend>
-            <div class="mt-2 flex gap-4">
-              <label class="inline-flex items-center gap-2">
-                <input type="radio" name="canal" id="canal-discord" value="discord" checked class="accent-[#22c55e]" />
-                Discord
-              </label>
-              <label class="inline-flex items-center gap-2">
-                <input type="radio" name="canal" id="canal-whatsapp" value="whatsapp" class="accent-[#22c55e]" />
-                WhatsApp
-              </label>
-            </div>
-          </fieldset>
-
-          <div id="panel-discord" class="mt-4">
-            <button type="button" id="btn-discord" class="rounded-xl bg-[#22c55e] px-5 py-3 font-bold text-[#0b1410] hover:bg-[#4ade80]">Enviar a Discord</button>
+          <div class="fila-titulo">
+            <h3 class="seccion">Standup</h3>
+            <button type="button" id="copiar-standup" class="btn-mini">📋 Copiar</button>
           </div>
-          <div id="panel-whatsapp" class="mt-4 hidden">
-            <label for="numero-wa" class="block text-sm text-[#e6f4ea]/80">Número de WhatsApp (opcional, ej. 5216141234567). Vacío = eliges el chat o grupo</label>
-            <input id="numero-wa" type="text" inputmode="numeric" placeholder="5216141234567" class="mt-2 w-full max-w-md rounded-xl border border-[#22c55e]/50 bg-[#132019] px-3 py-2 outline-none focus:ring-2 focus:ring-[#22c55e]" />
-            <a id="btn-wa-standup" href="https://wa.me/" target="_blank" rel="noopener" class="mt-4 inline-block rounded-xl bg-[#22c55e] px-5 py-3 font-bold text-[#0b1410] hover:bg-[#4ade80]">💬 Abrir en WhatsApp</a>
+          <pre id="standup" class="glass"></pre>
+
+          <h3 class="seccion">Enviar</h3>
+          <div class="canales">
+            <label><input type="radio" name="canal" id="canal-discord" value="discord" checked /> Discord</label>
+            <label><input type="radio" name="canal" id="canal-whatsapp" value="whatsapp" /> WhatsApp</label>
+          </div>
+          <div id="panel-discord">
+            <button type="button" id="btn-discord" class="btn">Enviar a Discord</button>
+          </div>
+          <div id="panel-whatsapp" class="hidden">
+            <label class="etiqueta" for="numero-wa">Número</label>
+            <input id="numero-wa" type="text" inputmode="numeric" placeholder="5216141234567" />
+            <a id="btn-wa-standup" href="https://wa.me/" target="_blank" rel="noopener" class="btn">Abrir en WhatsApp</a>
           </div>
         </div>
       </section>
     </main>
   </div>
 
-  <div id="spinner" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60">
-    <div class="mx-4 rounded-2xl border border-[#22c55e] bg-[#132019] px-8 py-6 text-center">
-      <div class="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-[#22c55e]/30 border-t-[#22c55e]"></div>
-      <p class="font-semibold text-[#4ade80]">La Super Intelligence está pensando...</p>
+  <div id="spinner" class="hidden">
+    <div class="scan-panel glass">
+      <div class="scan-pista"><div class="scan-barra"></div></div>
+      <p id="scan-progreso" class="hidden">1/3</p>
+      <p id="scan-texto">Leyendo el chat…</p>
     </div>
   </div>
+  <div id="aviso-copiado" class="toast hidden">¡Copiado!</div>
 
   <script>
     const ICONOS = {
-      "cumplido": "✅",
-      "en riesgo": "⚠️",
-      "incumplido": "❌",
-      "pendiente": "⏳"
+      "cumplido": "cumplido",
+      "en riesgo": "en riesgo",
+      "incumplido": "incumplido",
+      "pendiente": "pendiente"
     };
-    const SEMAFORO = { verde: "🟢", amarillo: "🟡", rojo: "🔴" };
+    const FRASES = [
+      "Leyendo el chat…",
+      "Cruzando con GitHub…",
+      "Detectando bloqueos…",
+      "La Super Intelligence está pensando…"
+    ];
     const memoria = { plan: null, compromisos: null, standup: "" };
     let cargas = 0;
+    let relojFrases = null;
 
     function escapar(texto) {
       return String(texto ?? "")
@@ -169,6 +675,43 @@ Prioridad: que el flujo de pago funcione de punta a punta antes que el panel de 
       const mes = String(d.getMonth() + 1).padStart(2, "0");
       const dia = String(d.getDate()).padStart(2, "0");
       return d.getFullYear() + "-" + mes + "-" + dia;
+    }
+
+    function clavePersona(nombre) {
+      return String(nombre || "")
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .split(/\s+/)[0];
+    }
+
+    function colorPersona(nombre) {
+      const conocidos = { ana: "#22c55e", diego: "#38bdf8", luis: "#fbbf24", sofia: "#e879f9" };
+      const clave = clavePersona(nombre);
+      if (conocidos[clave]) return conocidos[clave];
+      const paleta = ["#22c55e", "#38bdf8", "#fbbf24", "#e879f9", "#fb7185", "#2dd4bf"];
+      let n = 0;
+      for (let i = 0; i < clave.length; i++) n = (n + clave.charCodeAt(i)) % paleta.length;
+      return paleta[n];
+    }
+
+    function avatar(nombre) {
+      const limpio = String(nombre || "?").trim();
+      const inicial = (limpio.charAt(0) || "?").toUpperCase();
+      return "<span class='avatar' style='background:" + colorPersona(limpio) + "'>" + escapar(inicial) + "</span>";
+    }
+
+    function prepararEntrada(el, i) {
+      el.classList.remove("entra");
+      el.style.animation = "none";
+      void el.offsetWidth;
+      el.style.animation = "";
+      el.classList.add("entra");
+      el.style.animationDelay = (i * 80) + "ms";
+      el.addEventListener("animationend", function () {
+        el.style.animation = "none";
+      }, { once: true });
     }
 
     function mostrarError(texto) {
@@ -196,8 +739,22 @@ Prioridad: que el flujo de pago funcione de punta a punta antes que el panel de 
       cargas += activo ? 1 : -1;
       if (cargas < 0) cargas = 0;
       const spinner = document.getElementById("spinner");
-      spinner.classList.toggle("hidden", cargas === 0);
-      spinner.classList.toggle("flex", cargas > 0);
+      const visible = cargas > 0;
+      spinner.classList.toggle("hidden", !visible);
+      spinner.classList.toggle("flex", visible);
+      const texto = document.getElementById("scan-texto");
+      if (visible && !relojFrases) {
+        let indice = 0;
+        texto.textContent = FRASES[0];
+        relojFrases = setInterval(function () {
+          indice = (indice + 1) % FRASES.length;
+          texto.textContent = FRASES[indice];
+        }, 2000);
+      }
+      if (!visible && relojFrases) {
+        clearInterval(relojFrases);
+        relojFrases = null;
+      }
     }
 
     async function postJson(ruta, cuerpo) {
@@ -224,59 +781,82 @@ Prioridad: que el flujo de pago funcione de punta a punta antes que el panel de 
         document.getElementById("panel-" + nombre).classList.toggle("hidden", nombre !== id);
         const boton = document.getElementById("tab-" + nombre);
         const activa = nombre === id;
-        boton.classList.toggle("bg-[#22c55e]", activa);
-        boton.classList.toggle("text-[#0b1410]", activa);
-        boton.classList.toggle("bg-[#132019]", !activa);
-        boton.classList.toggle("text-[#4ade80]", !activa);
-        boton.classList.toggle("border", !activa);
-        boton.classList.toggle("border-[#22c55e]", !activa);
+        boton.classList.toggle("activa", activa);
         boton.setAttribute("aria-selected", activa ? "true" : "false");
       });
+      const boton = document.getElementById("tab-" + id);
+      const indicador = document.getElementById("tab-indicador");
+      indicador.style.width = boton.offsetWidth + "px";
+      indicador.style.transform = "translateX(" + boton.offsetLeft + "px)";
     }
 
     function pintarPlan(plan) {
       document.getElementById("nombre-proyecto").textContent = plan.proyecto || "Plan";
       document.getElementById("fecha-entrega").textContent = plan.fecha_entrega
-        ? "Entrega: " + plan.fecha_entrega
+        ? "Entrega " + plan.fecha_entrega
         : "";
       const cuerpo = document.getElementById("tabla-tareas");
       cuerpo.innerHTML = "";
-      (plan.tareas || []).forEach(function (tarea) {
+      (plan.tareas || []).forEach(function (tarea, i) {
         const fila = document.createElement("tr");
-        fila.className = "border-t border-[#22c55e]/30";
+        fila.className = "entra";
+        fila.style.animationDelay = (i * 60) + "ms";
         fila.innerHTML =
-          "<td class='px-4 py-3'>" + escapar(tarea.titulo) + "</td>" +
-          "<td class='px-4 py-3'>" + escapar(tarea.responsable) + "</td>" +
-          "<td class='px-4 py-3'>" + escapar(tarea.fecha_limite) + "</td>" +
-          "<td class='px-4 py-3'>" + escapar(tarea.dias_estimados) + "</td>";
+          "<td>" + escapar(tarea.titulo) + "</td>" +
+          "<td><span class='persona'>" + avatar(tarea.responsable) + escapar(tarea.responsable) + "</span></td>" +
+          "<td class='mono'>" + escapar(tarea.fecha_limite) + "</td>" +
+          "<td class='mono'>" + escapar(tarea.dias_estimados) + "</td>";
         cuerpo.appendChild(fila);
       });
       document.getElementById("resultado-plan").classList.remove("hidden");
+      marcarPasos();
     }
 
     function pintarCompromisos(lista) {
       const caja = document.getElementById("lista-compromisos");
       caja.innerHTML = "";
-      (lista || []).forEach(function (c) {
-        const icono = ICONOS[c.estado] || "•";
+      (lista || []).forEach(function (c, i) {
         const tarjeta = document.createElement("article");
-        tarjeta.className = "rounded-xl border border-[#22c55e] bg-[#132019] p-4";
+        tarjeta.className = "glass tarjeta";
+        prepararEntrada(tarjeta, i);
         tarjeta.innerHTML =
-          "<p>" + icono + " <strong>" + escapar(c.persona) + "</strong> — " +
-          escapar(c.compromiso) + " · <em>" + escapar(c.fecha) + "</em> · <strong>" +
-          escapar(c.estado) + "</strong></p>" +
-          "<p class='mt-2 text-sm text-[#e6f4ea]/70'>" + escapar(c.evidencia) + "</p>";
+          "<p class='persona'>" + avatar(c.persona) + "<strong>" + escapar(c.persona) + "</strong></p>" +
+          "<p>" + escapar(c.compromiso) + "</p>" +
+          "<p class='meta'>" + escapar(ICONOS[c.estado] || c.estado) + " · " + escapar(c.fecha) + "</p>" +
+          "<p class='evidencia'>" + escapar(c.evidencia) + "</p>";
         caja.appendChild(tarjeta);
       });
+      marcarPasos();
+    }
+
+    function pintarPrediccion(p) {
+      const tarjeta = document.getElementById("tarjeta-prediccion");
+      const fecha = document.getElementById("prediccion-fecha");
+      const delta = document.getElementById("prediccion-delta");
+      if (!p) {
+        fecha.textContent = "Sin datos";
+        delta.textContent = "";
+        tarjeta.classList.remove("hidden");
+        return;
+      }
+      const dias = Number(p.dias);
+      fecha.textContent = p.fin || "";
+      const signo = dias > 0 ? "+" : "";
+      delta.textContent = signo + dias + " días vs. fecha comprometida";
+      delta.className = dias > 0 ? "meta" : "meta";
+      delta.style.color = dias > 0 ? "#fca5a5" : "#4ade80";
+      tarjeta.classList.remove("hidden");
     }
 
     function pintarDiagnostico(d) {
-      const color = SEMAFORO[d.semaforo] || "⚪";
-      document.getElementById("semaforo").textContent = color + " " + String(d.semaforo || "").toUpperCase();
+      const nombre = String(d.semaforo || "");
+      document.getElementById("semaforo").textContent = nombre.toUpperCase();
+      document.getElementById("semaforo-luz").dataset.color = nombre;
+      pintarPrediccion(d.prediccion);
       document.getElementById("resumen").textContent = d.resumen || "";
       const sobrecarga = document.getElementById("sobrecarga");
       if (d.sobrecarga && d.sobrecarga !== "Ninguna") {
-        sobrecarga.textContent = "⚖️ " + d.sobrecarga;
+        sobrecarga.textContent = d.sobrecarga;
         sobrecarga.classList.remove("hidden");
       } else {
         sobrecarga.classList.add("hidden");
@@ -284,16 +864,21 @@ Prioridad: que el flujo de pago funcione de punta a punta antes que el panel de 
 
       const caja = document.getElementById("lista-alertas");
       caja.innerHTML = "";
-      (d.alertas || []).forEach(function (a) {
+      (d.alertas || []).forEach(function (a, i) {
         const tarjeta = document.createElement("article");
-        tarjeta.className = "rounded-xl border border-[#22c55e] bg-[#132019] p-4";
+        tarjeta.className = "glass tarjeta alerta";
+        prepararEntrada(tarjeta, i);
         tarjeta.innerHTML =
-          "<h4 class='text-lg font-bold text-[#4ade80]'>" + escapar(a.persona) + ": " + escapar(a.problema) + "</h4>" +
-          "<p class='mt-3'><strong>Evidencia:</strong> " + escapar(a.evidencia) + "</p>" +
-          "<p class='mt-2'><strong>🤝 Quién puede ayudar:</strong> " + escapar(a.quien_puede_ayudar) + "</p>" +
-          "<label class='mt-3 block text-sm text-[#e6f4ea]/70'>Mensaje sugerido (de apoyo, no de regaño)</label>" +
-          "<textarea class='msg mt-2 min-h-28 w-full rounded-xl border border-[#22c55e]/40 bg-[#0b1410] p-3'></textarea>" +
-          "<a class='wa mt-3 inline-block rounded-xl bg-[#22c55e] px-4 py-2 font-bold text-[#0b1410] hover:bg-[#4ade80]' target='_blank' rel='noopener'>💬 Mandar por WhatsApp</a>";
+          "<h4 class='persona'>" + avatar(a.persona) + escapar(a.persona) + "</h4>" +
+          "<p>" + escapar(a.problema) + "</p>" +
+          "<p class='etiqueta'>Evidencia</p>" +
+          "<p class='evidencia'>" + escapar(a.evidencia) + "</p>" +
+          "<p class='etiqueta'>Puede ayudar</p>" +
+          "<p class='persona'>" + avatar(a.quien_puede_ayudar) + escapar(a.quien_puede_ayudar) + "</p>" +
+          "<label class='etiqueta'>Mensaje</label>" +
+          "<textarea class='msg'></textarea>" +
+          "<button type='button' class='btn-mini copiar-msg'>📋 Copiar</button>" +
+          "<a class='wa btn' target='_blank' rel='noopener'>Mandar por WhatsApp</a>";
         const area = tarjeta.querySelector(".msg");
         const link = tarjeta.querySelector(".wa");
         area.value = a.mensaje_sugerido || "";
@@ -302,12 +887,20 @@ Prioridad: que el flujo de pago funcione de punta a punta antes que el panel de 
         }
         area.addEventListener("input", actualizar);
         actualizar();
+        tarjeta.querySelector(".copiar-msg").addEventListener("click", function () {
+          copiarTexto(area.value);
+        });
         caja.appendChild(tarjeta);
       });
 
+      memoria.diag = d;
       memoria.standup = d.standup || "";
       document.getElementById("standup").textContent = memoria.standup;
-      document.getElementById("resultado-ayuda").classList.remove("hidden");
+      pintarResumenes(d);
+      marcarPasos();
+      const resultado = document.getElementById("resultado-ayuda");
+      resultado.classList.remove("hidden");
+      resultado.querySelectorAll(".fila-estado .glass, #standup").forEach(prepararEntrada);
       actualizarWhatsappStandup();
     }
 
@@ -391,7 +984,7 @@ Prioridad: que el flujo de pago funcione de punta a punta antes que el panel de 
       cargando(true);
       try {
         await postJson("/api/discord", { texto: memoria.standup });
-        mostrarOk("✅ ¡Enviado a Discord!");
+        mostrarOk("Enviado a Discord");
       } catch (e) {
         mostrarError(e.message);
       } finally {
@@ -401,14 +994,140 @@ Prioridad: que el flujo de pago funcione de punta a punta antes que el panel de 
 
     async function cargarEstado() {
       const etiqueta = document.getElementById("estado-si");
+      const wrap = document.getElementById("estado-wrap");
       try {
         const respuesta = await fetch("/api/estado");
         const data = await respuesta.json();
-        etiqueta.textContent = data.si_activa ? "🟢 activa" : "🟡 modo demo";
+        etiqueta.textContent = data.si_activa ? "activa" : "modo demo";
+        wrap.classList.toggle("si-on", !!data.si_activa);
       } catch (e) {
-        etiqueta.textContent = "🟡 modo demo";
+        etiqueta.textContent = "modo demo";
+        wrap.classList.remove("si-on");
       }
     }
+
+    function marcarPasos() {
+      document.getElementById("paso-plan").classList.toggle("listo", !!memoria.plan);
+      document.getElementById("paso-comp").classList.toggle("listo", !!memoria.compromisos);
+      document.getElementById("paso-ayuda").classList.toggle("listo", !!memoria.diag);
+    }
+
+    function contarHasta(el, destino, conSigno) {
+      const fin = Number(destino);
+      if (!Number.isFinite(fin)) {
+        el.textContent = "—";
+        return;
+      }
+      const t0 = performance.now();
+      function frame(ahora) {
+        const p = Math.min(1, (ahora - t0) / 700);
+        const valor = Math.round((1 - Math.pow(1 - p, 3)) * fin);
+        if (conSigno && valor > 0) el.textContent = "+" + valor;
+        else el.textContent = String(valor);
+        if (p < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function pintarResumenes(d) {
+      const nombre = String((d && d.semaforo) || "");
+      document.getElementById("sum-estado").textContent = nombre ? nombre.toUpperCase() : "—";
+      contarHasta(document.getElementById("sum-bloqueadas"), (d && d.alertas ? d.alertas.length : 0), false);
+      const incumplidos = (memoria.compromisos || []).filter(function (c) {
+        return c.estado === "incumplido";
+      }).length;
+      contarHasta(document.getElementById("sum-incumplidos"), incumplidos, false);
+      if (d && d.prediccion && Number.isFinite(Number(d.prediccion.dias))) {
+        contarHasta(document.getElementById("sum-retraso"), Number(d.prediccion.dias), true);
+      } else {
+        document.getElementById("sum-retraso").textContent = "—";
+      }
+    }
+
+    function guardarTextos() {
+      localStorage.setItem("pulso-brief", document.getElementById("brief").value);
+      localStorage.setItem("pulso-chat", document.getElementById("chat").value);
+    }
+
+    function restaurarTextos() {
+      const briefGuardado = localStorage.getItem("pulso-brief");
+      const chatGuardado = localStorage.getItem("pulso-chat");
+      if (briefGuardado !== null) document.getElementById("brief").value = briefGuardado;
+      if (chatGuardado !== null) document.getElementById("chat").value = chatGuardado;
+    }
+
+    function cargarEjemplo() {
+      document.getElementById("brief").value = EJEMPLO_BRIEF;
+      document.getElementById("chat").value = EJEMPLO_CHAT;
+      guardarTextos();
+    }
+
+    let relojCopia = null;
+    function avisoCopiado() {
+      const aviso = document.getElementById("aviso-copiado");
+      aviso.classList.remove("hidden");
+      clearTimeout(relojCopia);
+      relojCopia = setTimeout(function () {
+        aviso.classList.add("hidden");
+      }, 1600);
+    }
+
+    async function copiarTexto(texto) {
+      const contenido = texto || "";
+      try {
+        await navigator.clipboard.writeText(contenido);
+      } catch (e) {
+        const aux = document.createElement("textarea");
+        aux.value = contenido;
+        document.body.appendChild(aux);
+        aux.select();
+        document.execCommand("copy");
+        aux.remove();
+      }
+      avisoCopiado();
+    }
+
+    function mostrarProgreso(texto) {
+      const progreso = document.getElementById("scan-progreso");
+      if (!texto) {
+        progreso.classList.add("hidden");
+        return;
+      }
+      progreso.textContent = texto;
+      progreso.classList.remove("hidden");
+    }
+
+    async function analizarTodo() {
+      limpiarAvisos();
+      cargando(true);
+      mostrarProgreso("1/3");
+      try {
+        const base = datosBase();
+        memoria.plan = await postJson("/api/plan", { brief: base.brief, hoy: base.hoy });
+        pintarPlan(memoria.plan);
+        mostrarProgreso("2/3");
+        memoria.compromisos = await postJson("/api/compromisos", { chat: base.chat, hoy: base.hoy });
+        pintarCompromisos(memoria.compromisos);
+        mostrarProgreso("3/3");
+        const diag = await postJson("/api/diagnostico", {
+          plan: memoria.plan,
+          compromisos: memoria.compromisos,
+          chat: base.chat,
+          hoy: base.hoy
+        });
+        pintarDiagnostico(diag);
+        mostrarPestana("ayuda");
+      } catch (e) {
+        mostrarError(e.message);
+      } finally {
+        mostrarProgreso("");
+        cargando(false);
+      }
+    }
+
+    const EJEMPLO_BRIEF = document.getElementById("brief").value;
+    const EJEMPLO_CHAT = document.getElementById("chat").value;
+    restaurarTextos();
 
     document.getElementById("hoy").value = fechaHoy();
     document.getElementById("tab-plan").addEventListener("click", function () { mostrarPestana("plan"); });
@@ -417,11 +1136,23 @@ Prioridad: que el flujo de pago funcione de punta a punta antes que el panel de 
     document.getElementById("btn-plan").addEventListener("click", generarPlan);
     document.getElementById("btn-comp").addEventListener("click", detectarCompromisos);
     document.getElementById("btn-ayuda").addEventListener("click", analizar);
+    document.getElementById("btn-ejemplo").addEventListener("click", cargarEjemplo);
+    document.getElementById("btn-todo").addEventListener("click", analizarTodo);
+    document.getElementById("brief").addEventListener("input", guardarTextos);
+    document.getElementById("chat").addEventListener("input", guardarTextos);
+    document.getElementById("copiar-standup").addEventListener("click", function () {
+      copiarTexto(memoria.standup || document.getElementById("standup").textContent);
+    });
     document.getElementById("btn-discord").addEventListener("click", enviarDiscord);
     document.getElementById("canal-discord").addEventListener("change", mostrarCanal);
     document.getElementById("canal-whatsapp").addEventListener("change", mostrarCanal);
     document.getElementById("numero-wa").addEventListener("input", actualizarWhatsappStandup);
+    window.addEventListener("resize", function () {
+      const activa = document.querySelector(".tab-barra button.activa");
+      if (activa) mostrarPestana(activa.id.replace("tab-", ""));
+    });
     mostrarPestana("plan");
+    window.addEventListener("load", function () { mostrarPestana("plan"); });
     cargarEstado();
   </script>
 </body>
