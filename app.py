@@ -10,6 +10,34 @@ import github_client as gh
 
 st.set_page_config(page_title="Pulso · SI for Teams", page_icon="🌱", layout="wide")
 
+st.markdown(
+    """
+    <style>
+    [data-testid="stToolbar"] { display: none; }
+    h1, h2, h3 { color: #4ade80 !important; }
+    button[data-baseweb="tab"] {
+        font-size: 1.1rem !important;
+        padding: 0.6rem 1.1rem !important;
+    }
+    div[data-testid="stTabs"] button {
+        font-size: 1.1rem !important;
+        padding: 0.6rem 1.1rem !important;
+    }
+    div[data-testid="stVerticalBlockBorderWrapper"] {
+        background-color: #132019 !important;
+        border: 1px solid #22c55e !important;
+        border-radius: 12px !important;
+        padding: 0.5rem !important;
+    }
+    .stButton > button {
+        border-radius: 10px !important;
+        font-weight: 700 !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 # ---------- Barra lateral ----------
 with st.sidebar:
     st.title("🌱 Pulso")
