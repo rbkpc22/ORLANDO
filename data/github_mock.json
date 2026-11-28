@@ -1,0 +1,97 @@
+{
+  "repo": "mercado-verde/checkout",
+  "inicio_proyecto": "2026-11-10",
+  "fecha_entrega": "2026-12-15",
+  "commits": [
+    {
+      "autor": "ana",
+      "fecha": "2026-11-25",
+      "mensaje": "feat: formulario de tarjeta Stripe Elements",
+      "archivos": ["frontend/CheckoutForm.tsx", "frontend/CardInput.tsx"]
+    },
+    {
+      "autor": "diego",
+      "fecha": "2026-11-26",
+      "mensaje": "wip: endpoint webhooks Stripe (firma falla en staging)",
+      "archivos": ["backend/webhooks.js", "backend/stripe.js"]
+    },
+    {
+      "autor": "luis",
+      "fecha": "2026-11-12",
+      "mensaje": "chore: base webhooks.js con verificación de firma",
+      "archivos": ["backend/webhooks.js", "backend/config.js"]
+    },
+    {
+      "autor": "sofia",
+      "fecha": "2026-11-20",
+      "mensaje": "test: casos de pago y reembolso",
+      "archivos": ["tests/payments.spec.ts"]
+    },
+    {
+      "autor": "diego",
+      "fecha": "2026-11-22",
+      "mensaje": "feat: crear PaymentIntent",
+      "archivos": ["backend/payments.js"]
+    }
+  ],
+  "pull_requests": [
+    {
+      "titulo": "Formulario de tarjeta (Stripe Elements)",
+      "autor": "ana",
+      "estado": "abierto",
+      "creado": "2026-11-25",
+      "reviews": 0
+    },
+    {
+      "titulo": "PaymentIntent + carrito persistente",
+      "autor": "diego",
+      "estado": "merged",
+      "creado": "2026-11-18",
+      "reviews": 2
+    },
+    {
+      "titulo": "Base webhooks Stripe",
+      "autor": "luis",
+      "estado": "merged",
+      "creado": "2026-11-11",
+      "reviews": 1
+    }
+  ],
+  "issues": [
+    {
+      "titulo": "Checkout con Stripe Elements",
+      "asignado": "ana",
+      "estado": "abierto"
+    },
+    {
+      "titulo": "Webhooks de pago y reembolso",
+      "asignado": "diego",
+      "estado": "abierto"
+    },
+    {
+      "titulo": "Carrito persistente en localStorage",
+      "asignado": "ana",
+      "estado": "cerrado"
+    },
+    {
+      "titulo": "PaymentIntent API",
+      "asignado": "diego",
+      "estado": "cerrado"
+    },
+    {
+      "titulo": "Base de webhooks con verificación de firma",
+      "asignado": "luis",
+      "estado": "cerrado"
+    },
+    {
+      "titulo": "Suite de tests de pagos",
+      "asignado": "sofia",
+      "estado": "cerrado"
+    },
+    {
+      "titulo": "Panel de pedidos (admin)",
+      "asignado": "sin asignar",
+      "estado": "abierto"
+    }
+  ]
+}

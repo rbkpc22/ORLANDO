@@ -1,0 +1,12 @@
+Cliente: Mercado Verde (e-commerce de productos orgánicos)
+
+Necesitamos un checkout con pagos Stripe, carrito persistente y panel de pedidos.
+Fecha comprometida de entrega: 2026-12-15.
+
+Equipo disponible:
+- Ana: frontend (React)
+- Diego: backend / pagos
+- Luis: full-stack, conoce bien los webhooks de Stripe
+- Sofía: QA y coordinación
+
+Prioridad: que el flujo de pago funcione de punta a punta antes que el panel de admin.
