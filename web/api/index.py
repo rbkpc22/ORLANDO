@@ -1,0 +1,158 @@
+"""Servidor de Pulso para Vercel.
+
+La variable `app` es la aplicación Flask. Vercel la carga y atiende las rutas.
+Las llaves (GEMINI_API_KEY, DISCORD_WEBHOOK) se leen con os.getenv.
+"""
+import json
+import os
+import re
+import sys
+from datetime import date, datetime
+
+import requests
+from flask import Flask, jsonify, request, send_from_directory
+
+_CARPETA = os.path.dirname(os.path.abspath(__file__))
+if os.path.basename(_CARPETA) == "__pycache__":
+    _CARPETA = os.path.dirname(_CARPETA)
+sys.path.insert(0, _CARPETA)
+
+import agent
+
+WEB = os.path.dirname(_CARPETA)
+
+app = Flask(__name__)
+app.json.ensure_ascii = False
+app.url_map.strict_slashes = False
+
+
+def _cuerpo():
+    data = request.get_json(silent=True)
+    return data if isinstance(data, dict) else {}
+
+
+def _hoy(valor):
+    if not valor:
+        return date.today()
+    try:
+        return datetime.strptime(str(valor)[:10], "%Y-%m-%d").date()
+    except ValueError:
+        raise ValueError("La fecha debe tener el formato AAAA-MM-DD") from None
+
+
+def _github():
+    ruta = os.path.join(_CARPETA, "data", "github_mock.json")
+    with open(ruta, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _mensaje_error(e):
+    """Quita llaves secretas si el error de la red las trae pegadas en la URL."""
+    texto = str(e)
+    for variable in ("GEMINI_API_KEY", "DISCORD_WEBHOOK"):
+        secreto = os.getenv(variable) or ""
+        if secreto:
+            texto = texto.replace(secreto, "***")
+    texto = re.sub(r"(key=)[^&\s'\"]+", r"\1***", texto)
+    if len(texto) > 500:
+        texto = texto[:500] + "…"
+    return texto or "Error de Super Intelligence"
+
+
+def _respuesta_si(funcion):
+    try:
+        return jsonify(funcion())
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    except Exception as e:
+        return jsonify({"error": "Error de Super Intelligence: " + _mensaje_error(e)}), 500
+
+
+@app.post("/api/plan")
+def plan():
+    data = _cuerpo()
+    return _respuesta_si(lambda: agent.generar_plan(data.get("brief", ""), _hoy(data.get("hoy"))))
+
+
+@app.post("/api/compromisos")
+def compromisos():
+    data = _cuerpo()
+
+    def correr():
+        return agent.extraer_compromisos(data.get("chat", ""), _github(), _hoy(data.get("hoy")))
+
+    return _respuesta_si(correr)
+
+
+@app.post("/api/diagnostico")
+def diagnostico():
+    data = _cuerpo()
+
+    def correr():
+        return agent.diagnosticar(
+            data.get("plan") or {},
+            data.get("compromisos") or [],
+            data.get("chat", ""),
+            _github(),
+            _hoy(data.get("hoy")),
+        )
+
+    return _respuesta_si(correr)
+
+
+@app.post("/api/discord")
+def discord():
+    data = _cuerpo()
+    texto = data.get("texto", "")
+    url = os.getenv("DISCORD_WEBHOOK")
+    if not url:
+        return jsonify({"error": "Falta la variable DISCORD_WEBHOOK"}), 500
+    try:
+        r = requests.post(url, json={"content": texto}, timeout=10)
+    except Exception as e:
+        return jsonify({"error": _mensaje_error(e)}), 500
+    if r.status_code in (200, 204):
+        return jsonify({"ok": True})
+    return jsonify({"error": f"Discord respondió {r.status_code}: {r.text[:300]}"}), 500
+
+
+@app.get("/api/estado")
+def estado():
+    return jsonify({"si_activa": agent.modo_real()})
+
+
+@app.route("/api/index", methods=["GET", "POST"])
+@app.route("/api/index.py", methods=["GET", "POST"])
+def entrada_reescrita():
+    """Vercel manda /api/plan (y el resto) a este archivo.
+
+    Si el navegador sigue viendo /api/plan, entran las rutas de arriba.
+    Si Vercel entrega la petición ya reescrita, el nombre llega en ?ruta=.
+    """
+    nombre = (request.args.get("ruta") or "").strip().strip("/")
+    vistas = {
+        ("POST", "plan"): plan,
+        ("POST", "compromisos"): compromisos,
+        ("POST", "diagnostico"): diagnostico,
+        ("POST", "discord"): discord,
+        ("GET", "estado"): estado,
+    }
+    vista = vistas.get((request.method, nombre))
+    if vista is None:
+        return jsonify({"error": "Ruta no encontrada"}), 404
+    return vista()
+
+
+@app.get("/")
+def inicio():
+    return send_from_directory(WEB, "index.html")
+
+
+@app.get("/favicon.ico")
+def favicon():
+    return "", 204
+
+
+if __name__ == "__main__":
+    print("Pulso listo en http://127.0.0.1:3000")
+    app.run(host="127.0.0.1", port=3000, debug=False)

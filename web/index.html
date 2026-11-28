@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pulso · SI for Teams</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    input[type="date"] { color-scheme: dark; }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0b1410] text-[#e6f4ea]">
+  <div class="flex min-h-screen flex-col md:flex-row">
+    <aside class="w-full border-b border-[#22c55e]/40 bg-[#132019] p-6 md:sticky md:top-0 md:h-screen md:w-80 md:shrink-0 md:border-b-0 md:border-r">
+      <h1 class="text-3xl font-bold text-[#4ade80]">🌱 Pulso</h1>
+      <p class="mt-3 text-sm leading-relaxed text-[#e6f4ea]/80">
+        Lo que el equipo dice, lo que el tablero dice y lo que el código dice, conectados.
+      </p>
+      <label for="hoy" class="mt-8 block text-sm font-semibold text-[#4ade80]">Fecha de hoy</label>
+      <input id="hoy" type="date" class="mt-2 w-full rounded-xl border border-[#22c55e]/50 bg-[#0b1410] px-3 py-2 text-[#e6f4ea] outline-none focus:ring-2 focus:ring-[#22c55e]" />
+      <p class="mt-6 text-sm">
+        <span class="font-bold">SI:</span>
+        <span id="estado-si">revisando…</span>
+      </p>
+    </aside>
+
+    <main class="min-w-0 flex-1 p-4 md:p-8">
+      <div id="caja-error" class="mb-4 hidden rounded-xl border border-red-500 bg-red-950/80 px-4 py-3 text-red-100"></div>
+      <div id="caja-ok" class="mb-4 hidden rounded-xl border border-[#22c55e] bg-[#132019] px-4 py-3 text-[#4ade80]"></div>
+
+      <div class="mb-6 flex flex-wrap gap-2" role="tablist">
+        <button type="button" id="tab-plan" class="rounded-xl px-4 py-3 text-lg font-bold" role="tab">Planear</button>
+        <button type="button" id="tab-comp" class="rounded-xl px-4 py-3 text-lg font-bold" role="tab">Compromisos</button>
+        <button type="button" id="tab-ayuda" class="rounded-xl px-4 py-3 text-lg font-bold" role="tab">Quién necesita ayuda</button>
+      </div>
+
+      <section id="panel-plan" role="tabpanel">
+        <h2 class="text-2xl font-bold text-[#4ade80]">Del brief del cliente a un plan</h2>
+        <label for="brief" class="mt-4 block text-sm text-[#e6f4ea]/80">Brief del cliente</label>
+        <textarea id="brief" class="mt-2 min-h-52 w-full rounded-xl border border-[#22c55e]/50 bg-[#132019] p-4 text-[#e6f4ea] outline-none focus:ring-2 focus:ring-[#22c55e]">Cliente: Mercado Verde (e-commerce de productos orgánicos)
+
+Necesitamos un checkout con pagos Stripe, carrito persistente y panel de pedidos.
+Fecha comprometida de entrega: 2026-12-15.
+
+Equipo disponible:
+- Ana: frontend (React)
+- Diego: backend / pagos
+- Luis: full-stack, conoce bien los webhooks de Stripe
+- Sofía: QA y coordinación
+
+Prioridad: que el flujo de pago funcione de punta a punta antes que el panel de admin.</textarea>
+        <button type="button" id="btn-plan" class="mt-4 rounded-xl bg-[#22c55e] px-5 py-3 font-bold text-[#0b1410] hover:bg-[#4ade80]">Generar plan</button>
+        <div id="resultado-plan" class="mt-6 hidden">
+          <h3 id="nombre-proyecto" class="text-xl font-bold text-[#4ade80]"></h3>
+          <p id="fecha-entrega" class="mt-1 text-sm text-[#e6f4ea]/70"></p>
+          <div class="mt-4 overflow-x-auto rounded-xl border border-[#22c55e] bg-[#132019]">
+            <table class="w-full min-w-[36rem] text-left text-sm">
+              <thead class="text-[#4ade80]">
+                <tr>
+                  <th class="px-4 py-3">Tarea</th>
+                  <th class="px-4 py-3">Responsable</th>
+                  <th class="px-4 py-3">Fecha límite</th>
+                  <th class="px-4 py-3">Días</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-tareas"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-comp" class="hidden" role="tabpanel">
+        <h2 class="text-2xl font-bold text-[#4ade80]">Compromisos detectados en el chat</h2>
+        <label for="chat" class="mt-4 block text-sm text-[#e6f4ea]/80">Chat del equipo (Slack / Discord / WhatsApp)</label>
+        <textarea id="chat" class="mt-2 min-h-64 w-full rounded-xl border border-[#22c55e]/50 bg-[#132019] p-4 text-[#e6f4ea] outline-none focus:ring-2 focus:ring-[#22c55e]">[2026-11-24 10:12] Sofía: Buenos días equipo. Hoy arrancamos la integración Stripe.
+[2026-11-24 10:15] Diego: Yo tomo el endpoint de webhooks. Ana, ¿puedes armar el formulario de tarjeta?
+[2026-11-24 10:16] Ana: Sí, lo saco mañana.
+[2026-11-25 09:40] Ana: Diego, abrí el PR #12 del formulario. ¿Alguien lo revisa?
+[2026-11-25 09:45] Luis: Yo lo reviso el viernes sin falta.
+[2026-11-26 14:20] Diego: Estoy atorado con el firma de webhooks de Stripe. El secret no matchea en staging.
+[2026-11-26 14:22] Sofía: Luis, ¿tú no escribiste webhooks.js en el proyecto anterior?
+[2026-11-26 14:23] Luis: Sí, lo tengo. Mañana le echo un ojo a Diego.
+[2026-11-27 11:05] Ana: PR #12 sigue sin review… necesito mergear para conectar el carrito.
+[2026-11-27 16:30] Diego: Sigo bloqueado con Stripe. ¿Luis alcanzaste a verlo?
+[2026-11-28 09:10] Sofía: Standup: Ana espera review, Diego con Stripe, Luis ¿status del review del viernes?
+[2026-11-28 09:12] Luis: Se me pasó. Lo veo hoy en la tarde.</textarea>
+        <button type="button" id="btn-comp" class="mt-4 rounded-xl bg-[#22c55e] px-5 py-3 font-bold text-[#0b1410] hover:bg-[#4ade80]">Detectar compromisos</button>
+        <div id="lista-compromisos" class="mt-6 space-y-3"></div>
+      </section>
+
+      <section id="panel-ayuda" class="hidden" role="tabpanel">
+        <h2 class="text-2xl font-bold text-[#4ade80]">¿Cómo va el proyecto y quién necesita ayuda?</h2>
+        <button type="button" id="btn-ayuda" class="mt-4 rounded-xl bg-[#22c55e] px-5 py-3 font-bold text-[#0b1410] hover:bg-[#4ade80]">Analizar proyecto</button>
+
+        <div id="resultado-ayuda" class="mt-6 hidden">
+          <div class="grid gap-4 md:grid-cols-3">
+            <div class="rounded-xl border border-[#22c55e] bg-[#132019] p-4 md:col-span-1">
+              <p class="text-sm text-[#e6f4ea]/70">Estado del proyecto</p>
+              <p id="semaforo" class="mt-2 text-2xl font-bold"></p>
+            </div>
+            <div class="rounded-xl border border-[#22c55e] bg-[#132019] p-4 md:col-span-2">
+              <p id="resumen"></p>
+              <p id="sobrecarga" class="mt-3 hidden rounded-lg border border-amber-400/70 bg-amber-950/40 px-3 py-2 text-amber-100"></p>
+            </div>
+          </div>
+
+          <h3 class="mt-8 text-xl font-bold text-[#4ade80]">🚨 Personas que necesitan ayuda</h3>
+          <div id="lista-alertas" class="mt-4 space-y-4"></div>
+
+          <h3 class="mt-8 text-xl font-bold text-[#4ade80]">📋 Standup automático para el canal</h3>
+          <pre id="standup" class="mt-4 whitespace-pre-wrap rounded-xl border border-[#22c55e] bg-[#132019] p-4 text-sm"></pre>
+
+          <h3 class="mt-8 text-xl font-bold text-[#4ade80]">📤 Enviar standup al equipo</h3>
+          <fieldset class="mt-4">
+            <legend class="text-sm text-[#e6f4ea]/80">¿A dónde lo mandamos?</legend>
+            <div class="mt-2 flex gap-4">
+              <label class="inline-flex items-center gap-2">
+                <input type="radio" name="canal" id="canal-discord" value="discord" checked class="accent-[#22c55e]" />
+                Discord
+              </label>
+              <label class="inline-flex items-center gap-2">
+                <input type="radio" name="canal" id="canal-whatsapp" value="whatsapp" class="accent-[#22c55e]" />
+                WhatsApp
+              </label>
+            </div>
+          </fieldset>
+
+          <div id="panel-discord" class="mt-4">
+            <button type="button" id="btn-discord" class="rounded-xl bg-[#22c55e] px-5 py-3 font-bold text-[#0b1410] hover:bg-[#4ade80]">Enviar a Discord</button>
+          </div>
+          <div id="panel-whatsapp" class="mt-4 hidden">
+            <label for="numero-wa" class="block text-sm text-[#e6f4ea]/80">Número de WhatsApp (opcional, ej. 5216141234567). Vacío = eliges el chat o grupo</label>
+            <input id="numero-wa" type="text" inputmode="numeric" placeholder="5216141234567" class="mt-2 w-full max-w-md rounded-xl border border-[#22c55e]/50 bg-[#132019] px-3 py-2 outline-none focus:ring-2 focus:ring-[#22c55e]" />
+            <a id="btn-wa-standup" href="https://wa.me/" target="_blank" rel="noopener" class="mt-4 inline-block rounded-xl bg-[#22c55e] px-5 py-3 font-bold text-[#0b1410] hover:bg-[#4ade80]">💬 Abrir en WhatsApp</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="spinner" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60">
+    <div class="mx-4 rounded-2xl border border-[#22c55e] bg-[#132019] px-8 py-6 text-center">
+      <div class="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-[#22c55e]/30 border-t-[#22c55e]"></div>
+      <p class="font-semibold text-[#4ade80]">La Super Intelligence está pensando...</p>
+    </div>
+  </div>
+
+  <script>
+    const ICONOS = {
+      "cumplido": "✅",
+      "en riesgo": "⚠️",
+      "incumplido": "❌",
+      "pendiente": "⏳"
+    };
+    const SEMAFORO = { verde: "🟢", amarillo: "🟡", rojo: "🔴" };
+    const memoria = { plan: null, compromisos: null, standup: "" };
+    let cargas = 0;
+
+    function escapar(texto) {
+      return String(texto ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fechaHoy() {
+      const d = new Date();
+      const mes = String(d.getMonth() + 1).padStart(2, "0");
+      const dia = String(d.getDate()).padStart(2, "0");
+      return d.getFullYear() + "-" + mes + "-" + dia;
+    }
+
+    function mostrarError(texto) {
+      const caja = document.getElementById("caja-error");
+      caja.textContent = texto;
+      caja.classList.remove("hidden");
+      document.getElementById("caja-ok").classList.add("hidden");
+      caja.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function mostrarOk(texto) {
+      const caja = document.getElementById("caja-ok");
+      caja.textContent = texto;
+      caja.classList.remove("hidden");
+      document.getElementById("caja-error").classList.add("hidden");
+      caja.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function limpiarAvisos() {
+      document.getElementById("caja-error").classList.add("hidden");
+      document.getElementById("caja-ok").classList.add("hidden");
+    }
+
+    function cargando(activo) {
+      cargas += activo ? 1 : -1;
+      if (cargas < 0) cargas = 0;
+      const spinner = document.getElementById("spinner");
+      spinner.classList.toggle("hidden", cargas === 0);
+      spinner.classList.toggle("flex", cargas > 0);
+    }
+
+    async function postJson(ruta, cuerpo) {
+      const respuesta = await fetch(ruta, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(cuerpo)
+      });
+      const texto = await respuesta.text();
+      let data = {};
+      try {
+        data = texto ? JSON.parse(texto) : {};
+      } catch (e) {
+        data = { error: texto.slice(0, 300) || "Error inesperado" };
+      }
+      if (!respuesta.ok) {
+        throw new Error(data.error || "Error de Super Intelligence");
+      }
+      return data;
+    }
+
+    function mostrarPestana(id) {
+      ["plan", "comp", "ayuda"].forEach(function (nombre) {
+        document.getElementById("panel-" + nombre).classList.toggle("hidden", nombre !== id);
+        const boton = document.getElementById("tab-" + nombre);
+        const activa = nombre === id;
+        boton.classList.toggle("bg-[#22c55e]", activa);
+        boton.classList.toggle("text-[#0b1410]", activa);
+        boton.classList.toggle("bg-[#132019]", !activa);
+        boton.classList.toggle("text-[#4ade80]", !activa);
+        boton.classList.toggle("border", !activa);
+        boton.classList.toggle("border-[#22c55e]", !activa);
+        boton.setAttribute("aria-selected", activa ? "true" : "false");
+      });
+    }
+
+    function pintarPlan(plan) {
+      document.getElementById("nombre-proyecto").textContent = plan.proyecto || "Plan";
+      document.getElementById("fecha-entrega").textContent = plan.fecha_entrega
+        ? "Entrega: " + plan.fecha_entrega
+        : "";
+      const cuerpo = document.getElementById("tabla-tareas");
+      cuerpo.innerHTML = "";
+      (plan.tareas || []).forEach(function (tarea) {
+        const fila = document.createElement("tr");
+        fila.className = "border-t border-[#22c55e]/30";
+        fila.innerHTML =
+          "<td class='px-4 py-3'>" + escapar(tarea.titulo) + "</td>" +
+          "<td class='px-4 py-3'>" + escapar(tarea.responsable) + "</td>" +
+          "<td class='px-4 py-3'>" + escapar(tarea.fecha_limite) + "</td>" +
+          "<td class='px-4 py-3'>" + escapar(tarea.dias_estimados) + "</td>";
+        cuerpo.appendChild(fila);
+      });
+      document.getElementById("resultado-plan").classList.remove("hidden");
+    }
+
+    function pintarCompromisos(lista) {
+      const caja = document.getElementById("lista-compromisos");
+      caja.innerHTML = "";
+      (lista || []).forEach(function (c) {
+        const icono = ICONOS[c.estado] || "•";
+        const tarjeta = document.createElement("article");
+        tarjeta.className = "rounded-xl border border-[#22c55e] bg-[#132019] p-4";
+        tarjeta.innerHTML =
+          "<p>" + icono + " <strong>" + escapar(c.persona) + "</strong> — " +
+          escapar(c.compromiso) + " · <em>" + escapar(c.fecha) + "</em> · <strong>" +
+          escapar(c.estado) + "</strong></p>" +
+          "<p class='mt-2 text-sm text-[#e6f4ea]/70'>" + escapar(c.evidencia) + "</p>";
+        caja.appendChild(tarjeta);
+      });
+    }
+
+    function pintarDiagnostico(d) {
+      const color = SEMAFORO[d.semaforo] || "⚪";
+      document.getElementById("semaforo").textContent = color + " " + String(d.semaforo || "").toUpperCase();
+      document.getElementById("resumen").textContent = d.resumen || "";
+      const sobrecarga = document.getElementById("sobrecarga");
+      if (d.sobrecarga && d.sobrecarga !== "Ninguna") {
+        sobrecarga.textContent = "⚖️ " + d.sobrecarga;
+        sobrecarga.classList.remove("hidden");
+      } else {
+        sobrecarga.classList.add("hidden");
+      }
+
+      const caja = document.getElementById("lista-alertas");
+      caja.innerHTML = "";
+      (d.alertas || []).forEach(function (a) {
+        const tarjeta = document.createElement("article");
+        tarjeta.className = "rounded-xl border border-[#22c55e] bg-[#132019] p-4";
+        tarjeta.innerHTML =
+          "<h4 class='text-lg font-bold text-[#4ade80]'>" + escapar(a.persona) + ": " + escapar(a.problema) + "</h4>" +
+          "<p class='mt-3'><strong>Evidencia:</strong> " + escapar(a.evidencia) + "</p>" +
+          "<p class='mt-2'><strong>🤝 Quién puede ayudar:</strong> " + escapar(a.quien_puede_ayudar) + "</p>" +
+          "<label class='mt-3 block text-sm text-[#e6f4ea]/70'>Mensaje sugerido (de apoyo, no de regaño)</label>" +
+          "<textarea class='msg mt-2 min-h-28 w-full rounded-xl border border-[#22c55e]/40 bg-[#0b1410] p-3'></textarea>" +
+          "<a class='wa mt-3 inline-block rounded-xl bg-[#22c55e] px-4 py-2 font-bold text-[#0b1410] hover:bg-[#4ade80]' target='_blank' rel='noopener'>💬 Mandar por WhatsApp</a>";
+        const area = tarjeta.querySelector(".msg");
+        const link = tarjeta.querySelector(".wa");
+        area.value = a.mensaje_sugerido || "";
+        function actualizar() {
+          link.href = "https://wa.me/?text=" + encodeURIComponent(area.value);
+        }
+        area.addEventListener("input", actualizar);
+        actualizar();
+        caja.appendChild(tarjeta);
+      });
+
+      memoria.standup = d.standup || "";
+      document.getElementById("standup").textContent = memoria.standup;
+      document.getElementById("resultado-ayuda").classList.remove("hidden");
+      actualizarWhatsappStandup();
+    }
+
+    function datosBase() {
+      return {
+        hoy: document.getElementById("hoy").value,
+        brief: document.getElementById("brief").value,
+        chat: document.getElementById("chat").value
+      };
+    }
+
+    async function generarPlan() {
+      limpiarAvisos();
+      cargando(true);
+      try {
+        const base = datosBase();
+        memoria.plan = await postJson("/api/plan", { brief: base.brief, hoy: base.hoy });
+        pintarPlan(memoria.plan);
+      } catch (e) {
+        mostrarError(e.message);
+      } finally {
+        cargando(false);
+      }
+    }
+
+    async function detectarCompromisos() {
+      limpiarAvisos();
+      cargando(true);
+      try {
+        const base = datosBase();
+        memoria.compromisos = await postJson("/api/compromisos", { chat: base.chat, hoy: base.hoy });
+        pintarCompromisos(memoria.compromisos);
+      } catch (e) {
+        mostrarError(e.message);
+      } finally {
+        cargando(false);
+      }
+    }
+
+    async function analizar() {
+      limpiarAvisos();
+      cargando(true);
+      try {
+        const base = datosBase();
+        if (!memoria.plan) {
+          memoria.plan = await postJson("/api/plan", { brief: base.brief, hoy: base.hoy });
+          pintarPlan(memoria.plan);
+        }
+        if (!memoria.compromisos) {
+          memoria.compromisos = await postJson("/api/compromisos", { chat: base.chat, hoy: base.hoy });
+          pintarCompromisos(memoria.compromisos);
+        }
+        const diag = await postJson("/api/diagnostico", {
+          plan: memoria.plan,
+          compromisos: memoria.compromisos,
+          chat: base.chat,
+          hoy: base.hoy
+        });
+        pintarDiagnostico(diag);
+      } catch (e) {
+        mostrarError(e.message);
+      } finally {
+        cargando(false);
+      }
+    }
+
+    function actualizarWhatsappStandup() {
+      const numero = document.getElementById("numero-wa").value.replace(/[^\d]/g, "");
+      document.getElementById("btn-wa-standup").href =
+        "https://wa.me/" + numero + "?text=" + encodeURIComponent(memoria.standup || "");
+    }
+
+    function mostrarCanal() {
+      const discord = document.getElementById("canal-discord").checked;
+      document.getElementById("panel-discord").classList.toggle("hidden", !discord);
+      document.getElementById("panel-whatsapp").classList.toggle("hidden", discord);
+    }
+
+    async function enviarDiscord() {
+      limpiarAvisos();
+      cargando(true);
+      try {
+        await postJson("/api/discord", { texto: memoria.standup });
+        mostrarOk("✅ ¡Enviado a Discord!");
+      } catch (e) {
+        mostrarError(e.message);
+      } finally {
+        cargando(false);
+      }
+    }
+
+    async function cargarEstado() {
+      const etiqueta = document.getElementById("estado-si");
+      try {
+        const respuesta = await fetch("/api/estado");
+        const data = await respuesta.json();
+        etiqueta.textContent = data.si_activa ? "🟢 activa" : "🟡 modo demo";
+      } catch (e) {
+        etiqueta.textContent = "🟡 modo demo";
+      }
+    }
+
+    document.getElementById("hoy").value = fechaHoy();
+    document.getElementById("tab-plan").addEventListener("click", function () { mostrarPestana("plan"); });
+    document.getElementById("tab-comp").addEventListener("click", function () { mostrarPestana("comp"); });
+    document.getElementById("tab-ayuda").addEventListener("click", function () { mostrarPestana("ayuda"); });
+    document.getElementById("btn-plan").addEventListener("click", generarPlan);
+    document.getElementById("btn-comp").addEventListener("click", detectarCompromisos);
+    document.getElementById("btn-ayuda").addEventListener("click", analizar);
+    document.getElementById("btn-discord").addEventListener("click", enviarDiscord);
+    document.getElementById("canal-discord").addEventListener("change", mostrarCanal);
+    document.getElementById("canal-whatsapp").addEventListener("change", mostrarCanal);
+    document.getElementById("numero-wa").addEventListener("input", actualizarWhatsappStandup);
+    mostrarPestana("plan");
+    cargarEstado();
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+[2026-11-24 10:12] Sofía: Buenos días equipo. Hoy arrancamos la integración Stripe.
+[2026-11-24 10:15] Diego: Yo tomo el endpoint de webhooks. Ana, ¿puedes armar el formulario de tarjeta?
+[2026-11-24 10:16] Ana: Sí, lo saco mañana.
+[2026-11-25 09:40] Ana: Diego, abrí el PR #12 del formulario. ¿Alguien lo revisa?
+[2026-11-25 09:45] Luis: Yo lo reviso el viernes sin falta.
+[2026-11-26 14:20] Diego: Estoy atorado con el firma de webhooks de Stripe. El secret no matchea en staging.
+[2026-11-26 14:22] Sofía: Luis, ¿tú no escribiste webhooks.js en el proyecto anterior?
+[2026-11-26 14:23] Luis: Sí, lo tengo. Mañana le echo un ojo a Diego.
+[2026-11-27 11:05] Ana: PR #12 sigue sin review… necesito mergear para conectar el carrito.
+[2026-11-27 16:30] Diego: Sigo bloqueado con Stripe. ¿Luis alcanzaste a verlo?
+[2026-11-28 09:10] Sofía: Standup: Ana espera review, Diego con Stripe, Luis ¿status del review del viernes?
+[2026-11-28 09:12] Luis: Se me pasó. Lo veo hoy en la tarde.

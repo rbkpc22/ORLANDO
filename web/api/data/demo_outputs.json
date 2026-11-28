@@ -1,0 +1,96 @@
+{
+  "plan": {
+    "proyecto": "Checkout Mercado Verde + Stripe",
+    "fecha_entrega": "2026-12-15",
+    "tareas": [
+      {
+        "titulo": "Formulario de tarjeta (Stripe Elements)",
+        "responsable": "Ana",
+        "fecha_limite": "2026-11-26",
+        "dias_estimados": 3
+      },
+      {
+        "titulo": "PaymentIntent y carrito persistente",
+        "responsable": "Diego",
+        "fecha_limite": "2026-11-24",
+        "dias_estimados": 4
+      },
+      {
+        "titulo": "Webhooks de pago y reembolso",
+        "responsable": "Diego",
+        "fecha_limite": "2026-12-02",
+        "dias_estimados": 5
+      },
+      {
+        "titulo": "Review de PRs de checkout",
+        "responsable": "Luis",
+        "fecha_limite": "2026-11-28",
+        "dias_estimados": 1
+      },
+      {
+        "titulo": "Tests E2E del flujo de pago",
+        "responsable": "Sofía",
+        "fecha_limite": "2026-12-08",
+        "dias_estimados": 3
+      },
+      {
+        "titulo": "Panel de pedidos (admin)",
+        "responsable": "Ana",
+        "fecha_limite": "2026-12-12",
+        "dias_estimados": 4
+      }
+    ]
+  },
+  "compromisos": [
+    {
+      "persona": "Ana",
+      "compromiso": "Armar el formulario de tarjeta para mañana",
+      "fecha": "2026-11-25",
+      "estado": "cumplido",
+      "evidencia": "PR #12 abierto el 2026-11-25 con CheckoutForm.tsx"
+    },
+    {
+      "persona": "Luis",
+      "compromiso": "Revisar el PR #12 de Ana el viernes",
+      "fecha": "2026-11-28",
+      "estado": "incumplido",
+      "evidencia": "PR #12 sigue abierto desde 2026-11-25 con 0 reviews"
+    },
+    {
+      "persona": "Luis",
+      "compromiso": "Ayudar a Diego con la firma de webhooks",
+      "fecha": "2026-11-27",
+      "estado": "en riesgo",
+      "evidencia": "Diego sigue reportando bloqueo; no hay commits de Luis en webhooks.js desde el 12"
+    },
+    {
+      "persona": "Diego",
+      "compromiso": "Tomar el endpoint de webhooks",
+      "fecha": "2026-11-26",
+      "estado": "pendiente",
+      "evidencia": "Commit wip del 26; issue 'Webhooks de pago y reembolso' sigue abierto"
+    }
+  ],
+  "diagnostico": {
+    "semaforo": "amarillo",
+    "resumen": "El checkout avanza, pero el PR de Ana lleva 3 días sin review y Diego está bloqueado con la firma de Stripe. Sin desbloquear ambos, la fecha del 15 de diciembre se complica.",
+    "alertas": [
+      {
+        "persona": "Ana",
+        "problema": "PR #12 sin review desde hace 3 días; no puede mergear ni conectar el carrito",
+        "evidencia": "PR abierto 2026-11-25, 0 reviews; mensaje en chat del 27 pidiendo merge",
+        "quien_puede_ayudar": "Luis (prometió la review y conoce el flujo de checkout)",
+        "mensaje_sugerido": "Hola Luis, el PR #12 de Ana lleva unos días esperando review y ella necesita mergear para seguir con el carrito. ¿Te late echarle un ojo hoy? Si no te da el tiempo, avísanos y buscamos a otra persona."
+      },
+      {
+        "persona": "Diego",
+        "problema": "Atorado con la verificación de firma de webhooks Stripe en staging",
+        "evidencia": "Commit wip + mensajes en chat del 26–28; issue de webhooks aún abierto",
+        "quien_puede_ayudar": "Luis — él escribió backend/webhooks.js con la verificación de firma",
+        "mensaje_sugerido": "Diego, vi que la firma de Stripe no está matcheando en staging. Luis escribió webhooks.js al inicio y conoce ese flujo: ¿les coordino 20 min juntos hoy para destrabarlo?"
+      }
+    ],
+    "sobrecarga": "Diego concentra PaymentIntent + webhooks; conviene que Luis entre en webhooks para repartir.",
+    "standup": "🌱 Standup Pulso — Mercado Verde\n🟡 Semáforo amarillo\n• Ana: PR #12 listo, espera review (3 días)\n• Diego: bloqueado en firma de webhooks Stripe\n• Luis: review pendiente + puede destrabar a Diego (él escribió webhooks.js)\n• Sofía: tests listos cuando haya merge\nPredicción: riesgo de retraso si no se desbloquea review + webhooks esta semana."
+  }
+}
