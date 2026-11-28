@@ -1,8 +1,11 @@
 """Pulso — el agente que ve cómo va cada proyecto y quién necesita ayuda.
 Correr con:  streamlit run app.py
 """
+import os
+import urllib.parse
 from datetime import date
 
+import requests
 import streamlit as st
 
 import agent
@@ -115,9 +118,32 @@ with tab3:
                 st.write("**🤝 Quién puede ayudar:**", a["quien_puede_ayudar"])
                 st.text_area("Mensaje sugerido (de apoyo, no de regaño)", a["mensaje_sugerido"],
                              key="msg_" + a["persona"])
+                st.link_button(
+                    f"💬 Mandar por WhatsApp",
+                    "https://wa.me/?text=" + urllib.parse.quote(a["mensaje_sugerido"]),
+                )
 
         st.subheader("📋 Standup automático para el canal")
         st.code(d["standup"], language=None)
+
+        st.subheader("📤 Enviar standup al equipo")
+        canal = st.radio("¿A dónde lo mandamos?", ["Discord", "WhatsApp"], horizontal=True)
+
+        if canal == "Discord":
+            if st.button("Enviar a Discord", type="primary"):
+                url = os.getenv("DISCORD_WEBHOOK")
+                if not url:
+                    st.error("Falta DISCORD_WEBHOOK en el archivo .env")
+                else:
+                    r = requests.post(url, json={"content": d["standup"]}, timeout=10)
+                    if r.status_code in (200, 204):
+                        st.success("✅ ¡Enviado a Discord!")
+                    else:
+                        st.error(f"Error {r.status_code}: {r.text}")
+        else:
+            numero = st.text_input("Número de WhatsApp (opcional, ej. 5216141234567). Vacío = eliges el chat o grupo", "")
+            link = f"https://wa.me/{numero.strip()}?text={urllib.parse.quote(d['standup'])}"
+            st.link_button("💬 Abrir en WhatsApp", link)
 
 # ---------- Datos crudos ----------
 with tab4:
