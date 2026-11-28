@@ -94,7 +94,7 @@
     #estado-si { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--secundario); }
 
     label.etiqueta { display: block; margin-top: 28px; }
-    input, textarea {
+    input, textarea, select {
       width: 100%;
       margin-top: 10px;
       padding: 14px 16px;
@@ -105,10 +105,12 @@
       border-radius: 16px;
       outline: none;
     }
+    select { color-scheme: dark; cursor: pointer; }
     input[type="date"] { color-scheme: dark; font-family: "JetBrains Mono", monospace; max-width: 220px; }
     textarea { min-height: 180px; resize: vertical; line-height: 1.55; }
     #chat { font-family: "JetBrains Mono", monospace; font-size: 12px; }
-    input:focus, textarea:focus { border-color: var(--verde); }
+    input:focus, textarea:focus, select:focus { border-color: var(--verde); }
+    input::placeholder, textarea::placeholder { color: var(--secundario); }
 
     main {
       padding: 12px 20px 72px;
@@ -386,6 +388,57 @@
       color: var(--verde-hover);
       box-shadow: 0 0 18px rgba(34, 197, 94, 0.35);
     }
+
+    .ficha { margin-top: 16px; padding: 20px; }
+    .ficha.glass:hover { transform: none; box-shadow: none; border-color: var(--borde); }
+    .ficha .etiqueta { margin-top: 0; }
+    .ficha .campo { display: block; margin-top: 16px; }
+    .ficha input, .ficha textarea, .ficha select { margin-top: 8px; }
+    .ficha textarea { min-height: 0; }
+    .ficha input[type="date"] { max-width: none; }
+    .fila-fechas, .fila-persona { display: grid; gap: 12px; }
+    .fila-persona { margin-top: 12px; align-items: end; }
+    .fila-func { display: flex; gap: 10px; align-items: center; margin-top: 14px; }
+    .fila-func input { margin-top: 0; flex: 1; }
+    .fila-func .btn { margin-top: 0; flex: 0 0 auto; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--borde);
+      background: rgba(34, 197, 94, 0.08);
+      font-size: 14px;
+    }
+    .chip button, .btn-x {
+      border: 0;
+      background: transparent;
+      color: var(--secundario);
+      cursor: pointer;
+      font: inherit;
+    }
+    .btn-x {
+      width: 42px;
+      height: 42px;
+      margin-bottom: 2px;
+      border: 1px solid var(--borde);
+      border-radius: 50%;
+      color: var(--texto);
+    }
+    .btn-x:hover, .chip button:hover { color: #fecaca; }
+    .campo.invalido input, .campo.invalido textarea, .campo.invalido select,
+    .ficha.invalido, .ficha.glass.invalido:hover {
+      border-color: #f87171;
+    }
+    .aviso-campo {
+      margin: 8px 0 0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      color: #fecaca;
+    }
     .cuatro {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -437,6 +490,8 @@
     @media (min-width: 760px) {
       .fila-estado { grid-template-columns: 1fr 1fr; }
       .resumen-card { grid-column: 1 / -1; }
+      .fila-fechas { grid-template-columns: 1fr 1fr; }
+      .fila-persona { grid-template-columns: 1.2fr 0.9fr 1.4fr auto; }
     }
     @media (min-width: 960px) {
       .app { flex-direction: row; align-items: stretch; }
@@ -463,6 +518,9 @@
       .btn { width: 100%; }
       .acciones-top { flex-direction: column; align-items: stretch; }
       textarea { min-height: 160px; }
+      .ficha textarea { min-height: 0; }
+      .fila-func { flex-direction: column; align-items: stretch; }
+      .fila-func .btn { width: 100%; }
       .cuatro { grid-template-columns: 1fr; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -514,19 +572,55 @@
 
       <section id="panel-plan" role="tabpanel">
         <h2>Plan</h2>
-        <label class="etiqueta" for="brief">Brief</label>
-        <textarea id="brief">Cliente: Mercado Verde (e-commerce de productos orgánicos)
+        <form id="form-plan">
+          <article class="glass ficha" id="sec-proyecto">
+            <p class="etiqueta">Proyecto</p>
+            <label class="campo" id="campo-nombre">
+              <span class="etiqueta">Nombre del cliente o proyecto</span>
+              <input id="proy-nombre" type="text" autocomplete="off" />
+            </label>
+            <label class="campo" id="campo-necesidad">
+              <span class="etiqueta">¿Qué necesitan?</span>
+              <textarea id="proy-necesidad" rows="3" placeholder="Ej. una app para pedir tacos para llevar"></textarea>
+            </label>
+          </article>
 
-Necesitamos un checkout con pagos Stripe, carrito persistente y panel de pedidos.
-Fecha comprometida de entrega: 2026-12-15.
+          <article class="glass ficha" id="sec-func">
+            <p class="etiqueta">Funcionalidades</p>
+            <div class="fila-func">
+              <input id="func-input" type="text" placeholder="Ej. carrito persistente" autocomplete="off" />
+              <button type="button" id="btn-func" class="btn">+ Agregar</button>
+            </div>
+            <div id="func-chips" class="chips"></div>
+          </article>
 
-Equipo disponible:
-- Ana: frontend (React)
-- Diego: backend / pagos
-- Luis: full-stack, conoce bien los webhooks de Stripe
-- Sofía: QA y coordinación
+          <article class="glass ficha" id="sec-fechas">
+            <p class="etiqueta">Fechas</p>
+            <div class="fila-fechas">
+              <label class="campo" id="campo-inicio">
+                <span class="etiqueta">Fecha de inicio</span>
+                <input id="fecha-inicio" type="date" />
+              </label>
+              <label class="campo" id="campo-entrega">
+                <span class="etiqueta">Fecha de entrega</span>
+                <input id="fecha-entrega-campo" type="date" />
+              </label>
+            </div>
+          </article>
 
-Prioridad: que el flujo de pago funcione de punta a punta antes que el panel de admin.</textarea>
+          <article class="glass ficha" id="sec-equipo">
+            <p class="etiqueta">Equipo</p>
+            <div id="lista-equipo"></div>
+            <button type="button" id="btn-persona" class="btn btn-suave">+ Agregar persona</button>
+          </article>
+
+          <article class="glass ficha" id="sec-prioridad">
+            <label class="campo" id="campo-prioridad">
+              <span class="etiqueta">Prioridad (opcional)</span>
+              <input id="prioridad" type="text" placeholder="¿Qué es lo más importante entregar primero?" autocomplete="off" />
+            </label>
+          </article>
+        </form>
         <button type="button" id="btn-plan" class="btn">Generar plan</button>
         <div id="resultado-plan" class="hidden">
           <h3 id="nombre-proyecto"></h3>
@@ -904,16 +998,208 @@ Prioridad: que el flujo de pago funcione de punta a punta antes que el panel de 
       actualizarWhatsappStandup();
     }
 
+    const ROLES = ["Frontend", "Backend", "Full-stack", "Diseño", "QA", "PM"];
+    const EJEMPLO_FORM = {
+      nombre: "Mercado Verde (e-commerce de productos orgánicos)",
+      necesidad: "Necesitamos un checkout con pagos Stripe, carrito persistente y panel de pedidos.",
+      funcionalidades: ["Checkout con pagos Stripe", "Carrito persistente", "Panel de pedidos"],
+      inicio: "2026-11-10",
+      entrega: "2026-12-15",
+      personas: [
+        { nombre: "Ana", rol: "Frontend", habilidades: "React" },
+        { nombre: "Diego", rol: "Backend", habilidades: "pagos" },
+        { nombre: "Luis", rol: "Full-stack", habilidades: "webhooks de Stripe" },
+        { nombre: "Sofía", rol: "QA", habilidades: "coordinación" }
+      ],
+      prioridad: "Que el flujo de pago funcione de punta a punta antes que el panel de admin."
+    };
+    let funcionalidades = [];
+
+    function opcionesRol(actual) {
+      return ROLES.map(function (rol) {
+        return "<option" + (rol === actual ? " selected" : "") + ">" + rol + "</option>";
+      }).join("");
+    }
+
+    function agregarPersona(datos) {
+      const persona = datos || { nombre: "", rol: "Frontend", habilidades: "" };
+      const fila = document.createElement("div");
+      fila.className = "fila-persona";
+      fila.innerHTML =
+        "<label class='campo'><span class='etiqueta'>Nombre</span><input class='p-nombre' type='text' autocomplete='off' /></label>" +
+        "<label class='campo'><span class='etiqueta'>Rol</span><select class='p-rol'>" + opcionesRol(persona.rol) + "</select></label>" +
+        "<label class='campo'><span class='etiqueta'>Habilidades</span><input class='p-hab' type='text' placeholder='sabe de pagos' autocomplete='off' /></label>" +
+        "<button type='button' class='btn-x' aria-label='Quitar persona'>✕</button>";
+      fila.querySelector(".p-nombre").value = persona.nombre || "";
+      fila.querySelector(".p-hab").value = persona.habilidades || "";
+      fila.querySelector(".btn-x").addEventListener("click", function () {
+        fila.remove();
+        guardarFormulario();
+      });
+      document.getElementById("lista-equipo").appendChild(fila);
+    }
+
+    function pintarChips() {
+      const caja = document.getElementById("func-chips");
+      caja.innerHTML = "";
+      funcionalidades.forEach(function (texto, i) {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        const nombre = document.createElement("span");
+        nombre.textContent = texto;
+        const quitar = document.createElement("button");
+        quitar.type = "button";
+        quitar.setAttribute("aria-label", "Quitar");
+        quitar.textContent = "✕";
+        quitar.addEventListener("click", function () {
+          funcionalidades.splice(i, 1);
+          pintarChips();
+          guardarFormulario();
+        });
+        chip.appendChild(nombre);
+        chip.appendChild(quitar);
+        caja.appendChild(chip);
+      });
+    }
+
+    function agregarFuncionalidad() {
+      const input = document.getElementById("func-input");
+      const texto = input.value.trim();
+      if (!texto) return;
+      funcionalidades.push(texto);
+      input.value = "";
+      pintarChips();
+      const seccion = document.getElementById("sec-func");
+      seccion.classList.remove("invalido");
+      const aviso = seccion.querySelector(":scope > .aviso-campo");
+      if (aviso) aviso.remove();
+      guardarFormulario();
+    }
+
+    function leerFormulario() {
+      const personas = [];
+      document.querySelectorAll("#lista-equipo .fila-persona").forEach(function (fila) {
+        personas.push({
+          nombre: fila.querySelector(".p-nombre").value.trim(),
+          rol: fila.querySelector(".p-rol").value,
+          habilidades: fila.querySelector(".p-hab").value.trim()
+        });
+      });
+      return {
+        nombre: document.getElementById("proy-nombre").value.trim(),
+        necesidad: document.getElementById("proy-necesidad").value.trim(),
+        funcionalidades: funcionalidades.slice(),
+        inicio: document.getElementById("fecha-inicio").value,
+        entrega: document.getElementById("fecha-entrega-campo").value,
+        personas: personas,
+        prioridad: document.getElementById("prioridad").value.trim()
+      };
+    }
+
+    function armarBrief(f) {
+      const lineas = ["Cliente: " + f.nombre, "", "Necesidad: " + (f.necesidad || "—"), "", "Funcionalidades:"];
+      f.funcionalidades.forEach(function (item) { lineas.push("- " + item); });
+      lineas.push("", "Fechas:");
+      if (f.inicio) lineas.push("- Inicio: " + f.inicio);
+      lineas.push("- Entrega: " + f.entrega, "", "Equipo:");
+      f.personas.forEach(function (p) {
+        if (!p.nombre) return;
+        lineas.push("- " + p.nombre + " — " + p.rol + (p.habilidades ? " — " + p.habilidades : ""));
+      });
+      if (f.prioridad) lineas.push("", "Prioridad: " + f.prioridad);
+      return lineas.join("\n");
+    }
+
+    function limpiarErroresForm() {
+      document.querySelectorAll("#form-plan .invalido").forEach(function (el) {
+        el.classList.remove("invalido");
+      });
+      document.querySelectorAll("#form-plan .aviso-campo").forEach(function (el) {
+        el.remove();
+      });
+    }
+
+    function ponerAviso(el, mensaje) {
+      const aviso = document.createElement("p");
+      aviso.className = "aviso-campo";
+      aviso.textContent = mensaje;
+      el.appendChild(aviso);
+    }
+
+    function formularioValido() {
+      limpiarErroresForm();
+      const f = leerFormulario();
+      let ok = true;
+      if (!f.nombre) {
+        document.getElementById("campo-nombre").classList.add("invalido");
+        ponerAviso(document.getElementById("campo-nombre"), "Escribe el nombre");
+        ok = false;
+      }
+      if (!f.funcionalidades.length) {
+        document.getElementById("sec-func").classList.add("invalido");
+        ponerAviso(document.getElementById("sec-func"), "Agrega una funcionalidad");
+        ok = false;
+      }
+      if (!f.entrega) {
+        document.getElementById("campo-entrega").classList.add("invalido");
+        ponerAviso(document.getElementById("campo-entrega"), "Elige la fecha de entrega");
+        ok = false;
+      }
+      if (!f.personas.some(function (p) { return p.nombre; })) {
+        document.getElementById("sec-equipo").classList.add("invalido");
+        ponerAviso(document.getElementById("sec-equipo"), "Agrega una persona");
+        ok = false;
+      }
+      return ok;
+    }
+
+    function aplicarFormulario(datos) {
+      const f = datos || {};
+      const nombre = document.getElementById("proy-nombre");
+      nombre.value = f.nombre || "";
+      nombre.scrollLeft = 0;
+      document.getElementById("proy-necesidad").value = f.necesidad || "";
+      funcionalidades = (f.funcionalidades || []).slice();
+      pintarChips();
+      document.getElementById("func-input").value = "";
+      document.getElementById("fecha-inicio").value = f.inicio || "";
+      document.getElementById("fecha-entrega-campo").value = f.entrega || "";
+      document.getElementById("lista-equipo").innerHTML = "";
+      const personas = f.personas && f.personas.length ? f.personas : [{}, {}];
+      personas.forEach(agregarPersona);
+      document.getElementById("prioridad").value = f.prioridad || "";
+      limpiarErroresForm();
+    }
+
+    function guardarFormulario() {
+      localStorage.setItem("pulso-form", JSON.stringify(leerFormulario()));
+    }
+
+    function restaurarFormulario() {
+      let datos = null;
+      try {
+        datos = JSON.parse(localStorage.getItem("pulso-form") || "null");
+      } catch (e) {
+        datos = null;
+      }
+      if (!datos || typeof datos !== "object") datos = { personas: [{}, {}] };
+      aplicarFormulario(datos);
+    }
+
     function datosBase() {
       return {
         hoy: document.getElementById("hoy").value,
-        brief: document.getElementById("brief").value,
+        brief: armarBrief(leerFormulario()),
         chat: document.getElementById("chat").value
       };
     }
 
     async function generarPlan() {
       limpiarAvisos();
+      if (!formularioValido()) {
+        mostrarPestana("plan");
+        return;
+      }
       cargando(true);
       try {
         const base = datosBase();
@@ -942,6 +1228,10 @@ Prioridad: que el flujo de pago funcione de punta a punta antes que el panel de 
 
     async function analizar() {
       limpiarAvisos();
+      if (!memoria.plan && !formularioValido()) {
+        mostrarPestana("plan");
+        return;
+      }
       cargando(true);
       try {
         const base = datosBase();
@@ -1044,22 +1334,20 @@ Prioridad: que el flujo de pago funcione de punta a punta antes que el panel de 
       }
     }
 
-    function guardarTextos() {
-      localStorage.setItem("pulso-brief", document.getElementById("brief").value);
+    function guardarChat() {
       localStorage.setItem("pulso-chat", document.getElementById("chat").value);
     }
 
-    function restaurarTextos() {
-      const briefGuardado = localStorage.getItem("pulso-brief");
+    function restaurarChat() {
       const chatGuardado = localStorage.getItem("pulso-chat");
-      if (briefGuardado !== null) document.getElementById("brief").value = briefGuardado;
       if (chatGuardado !== null) document.getElementById("chat").value = chatGuardado;
     }
 
     function cargarEjemplo() {
-      document.getElementById("brief").value = EJEMPLO_BRIEF;
+      aplicarFormulario(EJEMPLO_FORM);
       document.getElementById("chat").value = EJEMPLO_CHAT;
-      guardarTextos();
+      guardarFormulario();
+      guardarChat();
     }
 
     let relojCopia = null;
@@ -1099,6 +1387,10 @@ Prioridad: que el flujo de pago funcione de punta a punta antes que el panel de 
 
     async function analizarTodo() {
       limpiarAvisos();
+      if (!formularioValido()) {
+        mostrarPestana("plan");
+        return;
+      }
       cargando(true);
       mostrarProgreso("1/3");
       try {
@@ -1125,9 +1417,9 @@ Prioridad: que el flujo de pago funcione de punta a punta antes que el panel de 
       }
     }
 
-    const EJEMPLO_BRIEF = document.getElementById("brief").value;
     const EJEMPLO_CHAT = document.getElementById("chat").value;
-    restaurarTextos();
+    restaurarChat();
+    restaurarFormulario();
 
     document.getElementById("hoy").value = fechaHoy();
     document.getElementById("tab-plan").addEventListener("click", function () { mostrarPestana("plan"); });
@@ -1138,8 +1430,30 @@ Prioridad: que el flujo de pago funcione de punta a punta antes que el panel de 
     document.getElementById("btn-ayuda").addEventListener("click", analizar);
     document.getElementById("btn-ejemplo").addEventListener("click", cargarEjemplo);
     document.getElementById("btn-todo").addEventListener("click", analizarTodo);
-    document.getElementById("brief").addEventListener("input", guardarTextos);
-    document.getElementById("chat").addEventListener("input", guardarTextos);
+    document.getElementById("btn-func").addEventListener("click", agregarFuncionalidad);
+    document.getElementById("btn-persona").addEventListener("click", function () {
+      agregarPersona();
+      guardarFormulario();
+    });
+    document.getElementById("func-input").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        agregarFuncionalidad();
+      }
+    });
+    document.getElementById("form-plan").addEventListener("input", function (e) {
+      const campo = e.target.closest(".campo, .ficha");
+      if (campo) {
+        campo.classList.remove("invalido");
+        const aviso = campo.querySelector(":scope > .aviso-campo");
+        if (aviso) aviso.remove();
+      }
+      guardarFormulario();
+    });
+    document.getElementById("form-plan").addEventListener("submit", function (e) {
+      e.preventDefault();
+    });
+    document.getElementById("chat").addEventListener("input", guardarChat);
     document.getElementById("copiar-standup").addEventListener("click", function () {
       copiarTexto(memoria.standup || document.getElementById("standup").textContent);
     });
