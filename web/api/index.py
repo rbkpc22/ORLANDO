@@ -18,6 +18,7 @@ if os.path.basename(_CARPETA) == "__pycache__":
 sys.path.insert(0, _CARPETA)
 
 import agent
+import github_real
 
 WEB = os.path.dirname(_CARPETA)
 
@@ -46,6 +47,23 @@ def _github():
         return json.load(f)
 
 
+def _datos_github(data):
+    """Si viene un repo, lee GitHub. Si no, usa el ejemplo."""
+    repo = str(data.get("repo") or "").strip()
+    if repo:
+        datos = github_real.obtener_datos(repo, data.get("desde") or None)
+        fuente = "github"
+    else:
+        datos = _github()
+        fuente = "ejemplo"
+    datos = dict(datos)
+    entrega = str(data.get("fecha_entrega") or "")[:10]
+    if entrega:
+        datos["fecha_entrega"] = entrega
+    datos["_fuente"] = fuente
+    return datos
+
+
 def predecir_retraso(github: dict, hoy: date, fecha_entrega: str):
     """Velocidad = issues cerrados / días desde inicio_proyecto hasta hoy.
     La fecha estimada es hoy más los issues abiertos a esa velocidad.
@@ -69,7 +87,7 @@ def predecir_retraso(github: dict, hoy: date, fecha_entrega: str):
 def _mensaje_error(e):
     """Quita llaves secretas si el error de la red las trae pegadas en la URL."""
     texto = str(e)
-    for variable in ("GEMINI_API_KEY", "DISCORD_WEBHOOK"):
+    for variable in ("GEMINI_API_KEY", "DISCORD_WEBHOOK", "GITHUB_TOKEN"):
         secreto = os.getenv(variable) or ""
         if secreto:
             texto = texto.replace(secreto, "***")
@@ -99,7 +117,19 @@ def compromisos():
     data = _cuerpo()
 
     def correr():
-        return agent.extraer_compromisos(data.get("chat", ""), _github(), _hoy(data.get("hoy")))
+        github = _datos_github(data)
+        github.pop("_fuente", None)
+        return agent.extraer_compromisos(data.get("chat", ""), github, _hoy(data.get("hoy")))
+
+    return _respuesta_si(correr)
+
+
+@app.post("/api/github")
+def github_en_vivo():
+    data = _cuerpo()
+
+    def correr():
+        return github_real.obtener_datos(data.get("repo") or "", data.get("desde") or None)
 
     return _respuesta_si(correr)
 
@@ -109,7 +139,8 @@ def diagnostico():
     data = _cuerpo()
 
     def correr():
-        github = _github()
+        github = _datos_github(data)
+        fuente = github.pop("_fuente", "ejemplo")
         hoy = _hoy(data.get("hoy"))
         diag = dict(agent.diagnosticar(
             data.get("plan") or {},
@@ -118,13 +149,15 @@ def diagnostico():
             github,
             hoy,
         ))
-        entrega = data.get("fecha_entrega") or (data.get("plan") or {}).get("fecha_entrega")
+        entrega = data.get("fecha_entrega") or (data.get("plan") or {}).get("fecha_entrega") or github.get("fecha_entrega")
         pred = predecir_retraso(github, hoy, entrega)
         if pred:
             dias, fin = pred
             diag["prediccion"] = {"dias": dias, "fin": fin.isoformat()}
         else:
-            diag["prediccion"] = None
+            diag["prediccion"] = {"mensaje": "Sin datos suficientes"}
+        diag["github"] = github
+        diag["fuente"] = fuente
         return diag
 
     return _respuesta_si(correr)
@@ -164,6 +197,7 @@ def entrada_reescrita():
         ("POST", "plan"): plan,
         ("POST", "compromisos"): compromisos,
         ("POST", "diagnostico"): diagnostico,
+        ("POST", "github"): github_en_vivo,
         ("POST", "discord"): discord,
         ("GET", "estado"): estado,
     }

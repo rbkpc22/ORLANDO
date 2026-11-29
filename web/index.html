@@ -416,6 +416,24 @@
       border-color: var(--terracota);
     }
     .aviso-campo { margin: 8px 0 0; font-size: 13px; color: var(--terracota); }
+    .aviso-repo { margin: 12px 0 0; color: var(--terracota); font-size: 14px; }
+    .cifras { display: flex; flex-wrap: wrap; gap: 16px 28px; margin-top: 16px; }
+    .cifra {
+      font-family: "Instrument Serif", serif;
+      font-size: 36px;
+      line-height: 1;
+    }
+    .cifra span {
+      display: block;
+      margin-top: 6px;
+      font-family: Inter, sans-serif;
+      font-size: 13px;
+      color: var(--secundario);
+    }
+    .num.frase { font-family: Inter, sans-serif; font-size: 18px; line-height: 1.35; }
+    .git-lista { margin: 8px 0 28px; padding: 0; list-style: none; }
+    .git-lista li { padding: 12px 0; border-top: 1px solid var(--tinta); }
+    #repo-resumen { margin-top: 18px; padding: 18px; }
     .cuatro {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -551,6 +569,7 @@
         <button type="button" id="tab-plan" role="tab">Planear</button>
         <button type="button" id="tab-comp" role="tab">Compromisos</button>
         <button type="button" id="tab-ayuda" role="tab">Quién necesita ayuda</button>
+        <button type="button" id="tab-git" role="tab">Datos de GitHub</button>
       </div>
 
       <section id="panel-plan" role="tabpanel">
@@ -596,6 +615,17 @@
             <p class="etiqueta titulo-ficha">Equipo</p>
             <div id="lista-equipo"></div>
             <button type="button" id="btn-persona" class="btn btn-suave">+ Agregar persona</button>
+          </article>
+
+          <article class="glass ficha" id="sec-repo">
+            <p class="etiqueta titulo-ficha">Repositorio de GitHub</p>
+            <p class="voz">Opcional. Si lo conectas, el análisis mira ese repositorio. Si lo dejas vacío, se usa el ejemplo.</p>
+            <div class="fila-func">
+              <input id="repo" type="text" placeholder="rbkpc22/orlando" autocomplete="off" spellcheck="false" />
+              <button type="button" id="btn-repo" class="btn"><i data-lucide="git-branch"></i> Conectar</button>
+            </div>
+            <p id="repo-error" class="aviso-repo hidden"></p>
+            <div id="repo-resumen" class="glass hidden"></div>
           </article>
 
           <article class="glass ficha" id="sec-prioridad">
@@ -711,6 +741,12 @@
             <a id="btn-wa-standup" href="https://wa.me/" target="_blank" rel="noopener" class="btn"><i data-lucide="message-circle"></i> Abrir en WhatsApp</a>
           </div>
         </div>
+      </section>
+
+      <section id="panel-git" class="hidden" role="tabpanel">
+        <h2>Datos de GitHub</h2>
+        <p class="voz" id="git-fuente">Todavía no hay datos. Conecta un repositorio o corre Analizar todo.</p>
+        <div id="git-contenido"></div>
       </section>
     </main>
   </div>
@@ -867,7 +903,7 @@
     }
 
     function mostrarPestana(id) {
-      ["plan", "comp", "ayuda"].forEach(function (nombre) {
+      ["plan", "comp", "ayuda", "git"].forEach(function (nombre) {
         document.getElementById("panel-" + nombre).classList.toggle("hidden", nombre !== id);
         const boton = document.getElementById("tab-" + nombre);
         const activa = nombre === id;
@@ -939,8 +975,14 @@
       const tarjeta = document.getElementById("tarjeta-prediccion");
       const fecha = document.getElementById("prediccion-fecha");
       const delta = document.getElementById("prediccion-delta");
+      if (p && p.mensaje) {
+        fecha.textContent = p.mensaje;
+        delta.textContent = "";
+        tarjeta.classList.remove("hidden");
+        return;
+      }
       if (!p || !Number.isFinite(Number(p.dias))) {
-        fecha.textContent = "Sin datos";
+        fecha.textContent = "Sin datos suficientes";
         delta.textContent = "";
         tarjeta.classList.remove("hidden");
         return;
@@ -1004,6 +1046,7 @@
       memoria.standup = d.standup || "";
       document.getElementById("standup").textContent = memoria.standup;
       pintarResumenes(d);
+      if (d.github) pintarGitHub(d.github, d.fuente);
       marcarPasos();
       const resultado = document.getElementById("resultado-ayuda");
       resultado.classList.remove("hidden");
@@ -1025,7 +1068,8 @@
         { nombre: "Luis", rol: "Full-stack", habilidades: "webhooks de Stripe" },
         { nombre: "Sofía", rol: "QA", habilidades: "coordinación" }
       ],
-      prioridad: "Que el flujo de pago funcione de punta a punta antes que el panel de admin."
+      prioridad: "Que el flujo de pago funcione de punta a punta antes que el panel de admin.",
+      repo: ""
     };
     let funcionalidades = [];
 
@@ -1108,7 +1152,8 @@
         inicio: document.getElementById("fecha-inicio").value,
         entrega: document.getElementById("fecha-entrega-campo").value,
         personas: personas,
-        prioridad: document.getElementById("prioridad").value.trim()
+        prioridad: document.getElementById("prioridad").value.trim(),
+        repo: document.getElementById("repo").value.trim()
       };
     }
 
@@ -1184,6 +1229,7 @@
       const personas = f.personas && f.personas.length ? f.personas : [{}, {}];
       personas.forEach(agregarPersona);
       document.getElementById("prioridad").value = f.prioridad || "";
+      document.getElementById("repo").value = f.repo || "";
       limpiarErroresForm();
     }
 
@@ -1207,7 +1253,19 @@
         hoy: document.getElementById("hoy").value,
         brief: armarBrief(leerFormulario()),
         chat: document.getElementById("chat").value,
-        fecha_entrega: leerFormulario().entrega
+        fecha_entrega: leerFormulario().entrega,
+        repo: leerFormulario().repo,
+        desde: leerFormulario().inicio
+      };
+    }
+
+    function cuerpoGit(base) {
+      return {
+        chat: base.chat,
+        hoy: base.hoy,
+        repo: base.repo,
+        desde: base.desde,
+        fecha_entrega: base.fecha_entrega
       };
     }
 
@@ -1234,7 +1292,7 @@
       cargando(true);
       try {
         const base = datosBase();
-        memoria.compromisos = await postJson("/api/compromisos", { chat: base.chat, hoy: base.hoy });
+        memoria.compromisos = await postJson("/api/compromisos", cuerpoGit(base));
         pintarCompromisos(memoria.compromisos);
       } catch (e) {
         mostrarError(e.message);
@@ -1257,16 +1315,13 @@
           pintarPlan(memoria.plan);
         }
         if (!memoria.compromisos) {
-          memoria.compromisos = await postJson("/api/compromisos", { chat: base.chat, hoy: base.hoy });
+          memoria.compromisos = await postJson("/api/compromisos", cuerpoGit(base));
           pintarCompromisos(memoria.compromisos);
         }
-        const diag = await postJson("/api/diagnostico", {
+        const diag = await postJson("/api/diagnostico", Object.assign({
           plan: memoria.plan,
-          compromisos: memoria.compromisos,
-          chat: base.chat,
-          hoy: base.hoy,
-          fecha_entrega: base.fecha_entrega
-        });
+          compromisos: memoria.compromisos
+        }, cuerpoGit(base)));
         pintarDiagnostico(diag);
       } catch (e) {
         mostrarError(e.message);
@@ -1348,10 +1403,16 @@
         return c.estado === "incumplido";
       }).length;
       contarHasta(document.getElementById("sum-incumplidos"), incumplidos, false);
-      if (d && d.prediccion && Number.isFinite(Number(d.prediccion.dias))) {
-        contarHasta(document.getElementById("sum-retraso"), Number(d.prediccion.dias), true, "días");
+      const retraso = document.getElementById("sum-retraso");
+      if (d && d.prediccion && d.prediccion.mensaje) {
+        retraso.classList.add("frase");
+        retraso.textContent = d.prediccion.mensaje;
+      } else if (d && d.prediccion && Number.isFinite(Number(d.prediccion.dias))) {
+        retraso.classList.remove("frase");
+        contarHasta(retraso, Number(d.prediccion.dias), true, "días");
       } else {
-        document.getElementById("sum-retraso").textContent = "—";
+        retraso.classList.remove("frase");
+        retraso.textContent = "Sin datos suficientes";
       }
     }
 
@@ -1364,9 +1425,101 @@
       if (chatGuardado !== null) document.getElementById("chat").value = chatGuardado;
     }
 
+    function pintarResumenRepo(datos) {
+      const commits = datos.commits || [];
+      const prs = datos.pull_requests || [];
+      const issues = datos.issues || [];
+      const abiertosPr = prs.filter(function (p) { return p.estado === "abierto"; }).length;
+      const abiertos = issues.filter(function (i) { return i.estado === "abierto"; }).length;
+      const cerrados = issues.filter(function (i) { return i.estado === "cerrado"; }).length;
+      const caja = document.getElementById("repo-resumen");
+      const lista = commits.slice(0, 5).map(function (c) {
+        return "<li><strong>" + escapar(c.autor) + "</strong> · " + escapar(c.fecha) +
+          "<br>" + escapar(c.mensaje) + "</li>";
+      }).join("");
+      caja.innerHTML =
+        "<div class='cifras'>" +
+        "<p class='cifra'>" + commits.length + "<span>commits</span></p>" +
+        "<p class='cifra'>" + abiertosPr + "<span>PRs abiertos</span></p>" +
+        "<p class='cifra'>" + abiertos + "<span>issues abiertos</span></p>" +
+        "<p class='cifra'>" + cerrados + "<span>issues cerrados</span></p>" +
+        "</div>" +
+        (lista ? "<ul class='git-lista'>" + lista + "</ul>" : "");
+      caja.classList.remove("hidden");
+    }
+
+    function pintarGitHub(datos, fuente) {
+      memoria.github = datos;
+      const texto = document.getElementById("git-fuente");
+      if (fuente === "ejemplo") {
+        texto.textContent = "Este análisis usó el ejemplo de Mercado Verde, no un repositorio en vivo.";
+      } else {
+        texto.textContent = "Esto es lo que se leyó de " + (datos.repo || "el repositorio") + ".";
+      }
+      const caja = document.getElementById("git-contenido");
+      function bloque(titulo, filas) {
+        if (!filas) return "";
+        return "<h3 class='seccion'>" + titulo + "</h3><ul class='git-lista'>" + filas + "</ul>";
+      }
+      const commits = (datos.commits || []).map(function (c) {
+        const archivos = (c.archivos || []).length ? " · " + escapar(c.archivos.join(", ")) : "";
+        return "<li><strong>" + escapar(c.autor) + "</strong> · " + escapar(c.fecha) +
+          "<br>" + escapar(c.mensaje) + archivos + "</li>";
+      }).join("");
+      const prs = (datos.pull_requests || []).map(function (p) {
+        return "<li><strong>" + escapar(p.titulo) + "</strong><br>" +
+          escapar(p.autor) + " · " + escapar(p.estado) + " · " + escapar(p.creado) +
+          " · " + escapar(p.reviews) + " reviews</li>";
+      }).join("");
+      const issues = (datos.issues || []).map(function (i) {
+        return "<li><strong>" + escapar(i.titulo) + "</strong><br>" +
+          escapar(i.asignado) + " · " + escapar(i.estado) + "</li>";
+      }).join("");
+      caja.innerHTML = bloque("Commits", commits) + bloque("Pull requests", prs) + bloque("Issues", issues);
+      pintarResumenRepo(datos);
+    }
+
+    function limpiarVistaGit() {
+      memoria.github = null;
+      const resumen = document.getElementById("repo-resumen");
+      resumen.classList.add("hidden");
+      resumen.innerHTML = "";
+      document.getElementById("repo-error").classList.add("hidden");
+      document.getElementById("git-contenido").innerHTML = "";
+      document.getElementById("git-fuente").textContent =
+        "Este caso usa el ejemplo, sin un repositorio conectado.";
+    }
+
+    async function conectarRepo() {
+      const error = document.getElementById("repo-error");
+      const repo = document.getElementById("repo").value.trim();
+      error.classList.add("hidden");
+      error.textContent = "";
+      if (!repo) {
+        error.textContent = "Escribe usuario/repositorio";
+        error.classList.remove("hidden");
+        return;
+      }
+      guardarFormulario();
+      cargando(true);
+      try {
+        const datos = await postJson("/api/github", {
+          repo: repo,
+          desde: document.getElementById("fecha-inicio").value
+        });
+        pintarGitHub(datos, "github");
+      } catch (e) {
+        error.textContent = e.message;
+        error.classList.remove("hidden");
+      } finally {
+        cargando(false);
+      }
+    }
+
     function cargarEjemplo() {
       aplicarFormulario(EJEMPLO_FORM);
       document.getElementById("chat").value = EJEMPLO_CHAT;
+      limpiarVistaGit();
       guardarFormulario();
       guardarChat();
     }
@@ -1419,16 +1572,13 @@
         memoria.plan = await postJson("/api/plan", { brief: base.brief, hoy: base.hoy });
         pintarPlan(memoria.plan);
         mostrarProgreso("2/3");
-        memoria.compromisos = await postJson("/api/compromisos", { chat: base.chat, hoy: base.hoy });
+        memoria.compromisos = await postJson("/api/compromisos", cuerpoGit(base));
         pintarCompromisos(memoria.compromisos);
         mostrarProgreso("3/3");
-        const diag = await postJson("/api/diagnostico", {
+        const diag = await postJson("/api/diagnostico", Object.assign({
           plan: memoria.plan,
-          compromisos: memoria.compromisos,
-          chat: base.chat,
-          hoy: base.hoy,
-          fecha_entrega: base.fecha_entrega
-        });
+          compromisos: memoria.compromisos
+        }, cuerpoGit(base)));
         pintarDiagnostico(diag);
         mostrarPestana("ayuda");
       } catch (e) {
@@ -1447,6 +1597,8 @@
     document.getElementById("tab-plan").addEventListener("click", function () { mostrarPestana("plan"); });
     document.getElementById("tab-comp").addEventListener("click", function () { mostrarPestana("comp"); });
     document.getElementById("tab-ayuda").addEventListener("click", function () { mostrarPestana("ayuda"); });
+    document.getElementById("tab-git").addEventListener("click", function () { mostrarPestana("git"); });
+    document.getElementById("btn-repo").addEventListener("click", conectarRepo);
     document.getElementById("btn-plan").addEventListener("click", generarPlan);
     document.getElementById("btn-comp").addEventListener("click", detectarCompromisos);
     document.getElementById("btn-ejemplo").addEventListener("click", cargarEjemplo);
