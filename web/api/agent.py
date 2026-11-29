@@ -118,5 +118,5 @@ Devuelve este JSON:
   "alertas": [{{"persona": str, "problema": str, "evidencia": str,
                "quien_puede_ayudar": str, "mensaje_sugerido": str (amable, en tono de apoyo)}}],
   "sobrecarga": str (si alguien está cargando demasiado, si no "Ninguna"),
-  "standup": str (resumen tipo standup para mandar al canal del equipo, con emojis)}}"""
+  "standup": str (resumen tipo standup para mandar al canal del equipo. No uses emojis. Usa viñetas simples con guiones.)}}"""
     return _llamar(system, user, DEMO["diagnostico"])

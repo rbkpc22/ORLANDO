@@ -665,8 +665,7 @@
           </article>
         </div>
         <h2>Quién necesita una mano</h2>
-        <p class="voz">Aquí se ve quién está atorado y quién puede echarle una mano.</p>
-        <button type="button" id="btn-ayuda" class="btn"><i data-lucide="hand-helping"></i> Ver quién necesita una mano</button>
+        <p class="voz">Aquí se ve quién está atorado y quién puede echarle una mano. Usa Analizar todo, arriba.</p>
 
         <div id="resultado-ayuda" class="hidden">
           <div class="fila-estado">
@@ -920,20 +919,35 @@
       marcarPasos();
     }
 
+    const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+
+    function fechaCorta(iso) {
+      const partes = String(iso || "").slice(0, 10).split("-");
+      if (partes.length !== 3) return iso || "";
+      const dia = Number(partes[2]);
+      const mes = MESES[Number(partes[1]) - 1];
+      if (!dia || !mes) return iso || "";
+      return dia + " " + mes;
+    }
+
+    function textoDias(dias) {
+      const n = Number(dias);
+      return (n > 0 ? "+" : "") + n + " días";
+    }
+
     function pintarPrediccion(p) {
       const tarjeta = document.getElementById("tarjeta-prediccion");
       const fecha = document.getElementById("prediccion-fecha");
       const delta = document.getElementById("prediccion-delta");
-      if (!p) {
+      if (!p || !Number.isFinite(Number(p.dias))) {
         fecha.textContent = "Sin datos";
         delta.textContent = "";
         tarjeta.classList.remove("hidden");
         return;
       }
       const dias = Number(p.dias);
-      fecha.textContent = p.fin || "";
-      const signo = dias > 0 ? "+" : "";
-      delta.textContent = signo + dias + " días frente a la fecha que se prometió";
+      fecha.textContent = fechaCorta(p.fin);
+      delta.textContent = textoDias(dias);
       delta.className = "meta";
       delta.style.color = dias > 0 ? "#C0492B" : "#1F3D2B";
       tarjeta.classList.remove("hidden");
@@ -1192,7 +1206,8 @@
       return {
         hoy: document.getElementById("hoy").value,
         brief: armarBrief(leerFormulario()),
-        chat: document.getElementById("chat").value
+        chat: document.getElementById("chat").value,
+        fecha_entrega: leerFormulario().entrega
       };
     }
 
@@ -1249,7 +1264,8 @@
           plan: memoria.plan,
           compromisos: memoria.compromisos,
           chat: base.chat,
-          hoy: base.hoy
+          hoy: base.hoy,
+          fecha_entrega: base.fecha_entrega
         });
         pintarDiagnostico(diag);
       } catch (e) {
@@ -1304,7 +1320,7 @@
       document.getElementById("paso-ayuda").classList.toggle("listo", !!memoria.diag);
     }
 
-    function contarHasta(el, destino, conSigno) {
+    function contarHasta(el, destino, conSigno, sufijo) {
       const fin = Number(destino);
       if (!Number.isFinite(fin)) {
         el.textContent = "—";
@@ -1314,8 +1330,9 @@
       function frame(ahora) {
         const p = Math.min(1, (ahora - t0) / 700);
         const valor = Math.round((1 - Math.pow(1 - p, 3)) * fin);
-        if (conSigno && valor > 0) el.textContent = "+" + valor;
-        else el.textContent = String(valor);
+        let texto = conSigno && valor > 0 ? "+" + valor : String(valor);
+        if (sufijo) texto += " " + sufijo;
+        el.textContent = texto;
         if (p < 1) requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
@@ -1332,7 +1349,7 @@
       }).length;
       contarHasta(document.getElementById("sum-incumplidos"), incumplidos, false);
       if (d && d.prediccion && Number.isFinite(Number(d.prediccion.dias))) {
-        contarHasta(document.getElementById("sum-retraso"), Number(d.prediccion.dias), true);
+        contarHasta(document.getElementById("sum-retraso"), Number(d.prediccion.dias), true, "días");
       } else {
         document.getElementById("sum-retraso").textContent = "—";
       }
@@ -1409,7 +1426,8 @@
           plan: memoria.plan,
           compromisos: memoria.compromisos,
           chat: base.chat,
-          hoy: base.hoy
+          hoy: base.hoy,
+          fecha_entrega: base.fecha_entrega
         });
         pintarDiagnostico(diag);
         mostrarPestana("ayuda");
@@ -1431,7 +1449,6 @@
     document.getElementById("tab-ayuda").addEventListener("click", function () { mostrarPestana("ayuda"); });
     document.getElementById("btn-plan").addEventListener("click", generarPlan);
     document.getElementById("btn-comp").addEventListener("click", detectarCompromisos);
-    document.getElementById("btn-ayuda").addEventListener("click", analizar);
     document.getElementById("btn-ejemplo").addEventListener("click", cargarEjemplo);
     document.getElementById("btn-todo").addEventListener("click", analizarTodo);
     document.getElementById("btn-func").addEventListener("click", agregarFuncionalidad);

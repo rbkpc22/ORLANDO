@@ -7,7 +7,7 @@ import json
 import os
 import re
 import sys
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 import requests
 from flask import Flask, jsonify, request, send_from_directory
@@ -44,6 +44,26 @@ def _github():
     ruta = os.path.join(_CARPETA, "data", "github_mock.json")
     with open(ruta, encoding="utf-8") as f:
         return json.load(f)
+
+
+def predecir_retraso(github: dict, hoy: date, fecha_entrega: str):
+    """Velocidad = issues cerrados / días desde inicio_proyecto hasta hoy.
+    La fecha estimada es hoy más los issues abiertos a esa velocidad.
+    Los días de retraso se miden contra la fecha de entrega del formulario."""
+    issues = github.get("issues") or []
+    cerrados = sum(1 for i in issues if i.get("estado") == "cerrado")
+    pendientes = len(issues) - cerrados
+    if not issues or not cerrados or not github.get("inicio_proyecto") or not fecha_entrega:
+        return None
+    try:
+        inicio = datetime.strptime(str(github["inicio_proyecto"])[:10], "%Y-%m-%d").date()
+        entrega = datetime.strptime(str(fecha_entrega)[:10], "%Y-%m-%d").date()
+    except ValueError:
+        return None
+    dias = max((hoy - inicio).days, 1)
+    velocidad = cerrados / dias
+    fin_estimado = hoy + timedelta(days=round(pendientes / velocidad))
+    return (fin_estimado - entrega).days, fin_estimado
 
 
 def _mensaje_error(e):
@@ -89,13 +109,23 @@ def diagnostico():
     data = _cuerpo()
 
     def correr():
-        return agent.diagnosticar(
+        github = _github()
+        hoy = _hoy(data.get("hoy"))
+        diag = dict(agent.diagnosticar(
             data.get("plan") or {},
             data.get("compromisos") or [],
             data.get("chat", ""),
-            _github(),
-            _hoy(data.get("hoy")),
-        )
+            github,
+            hoy,
+        ))
+        entrega = data.get("fecha_entrega") or (data.get("plan") or {}).get("fecha_entrega")
+        pred = predecir_retraso(github, hoy, entrega)
+        if pred:
+            dias, fin = pred
+            diag["prediccion"] = {"dias": dias, "fin": fin.isoformat()}
+        else:
+            diag["prediccion"] = None
+        return diag
 
     return _respuesta_si(correr)
 
